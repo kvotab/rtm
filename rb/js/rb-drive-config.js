@@ -23,7 +23,7 @@
 
 'use strict';   // see the script manifest in rb.html for why
 const RB_GOOGLE_DRIVE = Object.freeze({
-  clientId: '653214542972-5o5p1d9ctu900d7arnfi1ji0deapffcb.apps.googleusercontent.com',
-  apiKey: 'AIzaSyBWrH4zs18En-tQEL4dqCkpjmFQNnpDTu0',
-  appId: '653214542972'
+  clientId: '',
+  apiKey: '',
+  appId: ''
 });

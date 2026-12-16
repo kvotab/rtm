@@ -1350,7 +1350,7 @@
           <p>Write a reaction set the way you would write it down, say whether it sits in a stirred
             batch or in a column with diffusion and advection, and this page builds the equations,
             differentiates them into an analytic sparse Jacobian and integrates them with the same
-            stiff solvers as the <a href="./facsimile.html">canister radiolysis</a> page. Nothing is
+            stiff solvers as the <a href="https://kvotab.se/facsimile.html">canister radiolysis</a> page. Nothing is
             uploaded: the whole thing runs here.</p>
           <p>The button at the right end of the tabs gives the page the whole window, without the
             site's header and footer; the kvot mark at the left of the tabs then goes to the home
@@ -4853,7 +4853,7 @@ Fe+2 + Cl- &lt;=&gt; FeCl+,      logK = 0.1400000000                            
 
           <h4 id="help-phreeqc-sf">The Simple Functions on PHREEQC</h4>
           <p>The <em>Simple Functions</em> menu on the Batch tab sets the batch up to calculate what
-            <a href="SimpleFunctions.html">SimpleFunctions.html</a> calculates — SKB's Simple Functions,
+            <a href="https://kvotab.se/SimpleFunctions.html">SimpleFunctions.html</a> calculates — SKB's Simple Functions,
             the solubility limits of 20 elements in a groundwater: Sr, Ra, Zr, Nb, Tc, Ni, Pd, Ag, Sn, Se,
             Th, Pa, U, Np, Pu, Am, Cm, Sm, Ho and Pb — through PHREEQC, from that page's own data, the
             SR-Site set of 158 aqueous species and 48 candidate solids, each constant with its
@@ -5015,7 +5015,7 @@ Fe+2 + Cl- &lt;=&gt; FeCl+,      logK = 0.1400000000                            
           <p><em>NDF</em> is the default and is the right first choice. Its <em>BDF formulas</em>
             switch, under Advanced settings, runs the same integrator with the κ terms off. The menu
             is Kompartment's, under each method's own name, and the
-            <a href="./facsimile.html">canister radiolysis</a> page shares it.</p>
+            <a href="https://kvotab.se/facsimile.html">canister radiolysis</a> page shares it.</p>
           <p><em>Auto</em> starts on an explicit method — Tsit5, or Vern7 below a relative tolerance of
             10<sup>−5</sup>, at a tenth of the tolerances — watches every step for stiffness as
             DifferentialEquations.jl's default does, and hands the rest of the run to the NDF once it
