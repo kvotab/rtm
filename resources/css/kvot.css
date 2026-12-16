@@ -1,0 +1,1408 @@
+:root {
+	/*
+	  THE KVOT MARK. The logo's three faces, and nothing else is painted from
+	  these: the header's mark and the page icons keep them whatever the theme
+	  or the palette below does.
+	*/
+	--logo-top: #f3b87b;
+	--logo-right: #bb6c5d;
+	--logo-left: #344126;
+
+	/*
+	  THE BRAND COLOURS AS THE PAGES USE THEM. The pages name these four
+	  several hundred times between them, so the names stay; what they hold is
+	  the palette's, not the logo's, since the logo has its own three above.
+
+	    bright      the highlight: a chosen chip's fill, a hover or focus ring
+	                on the dark chrome, the edge of a note that wants looking
+	                at. The logo's top face, unchanged.
+	    accent      the signal: a primary button, a heading picked out, the
+	                mark on what is active. The logo's terracotta deepened
+	                until it reads as text (4.9:1 on white, where the logo's
+	                own is 3.9:1) and white reads on it as well.
+	    background  the ink of the chrome: text on a bright fill, the darkest
+	                fill. Graphite, as the header is.
+	    primary     the logo's green, for the few places that use it.
+	*/
+	--color-kvot-bright: #f3b87b;
+	--color-kvot-accent: #b4533f;
+	--color-kvot-background: #13171c;
+	--color-kvot-primary: #344126;
+
+	/*
+	  TYPE. IBM Plex (SIL Open Font License 1.1, vendors/font/): Sans for
+	  reading and for the interface, Mono for whatever a program reads or
+	  writes -- values, code, file names, units. Plex Sans has every figure
+	  the same width, so a column of numbers lines up in either face. The
+	  files are IBM's own split ones, unmodified, so a page fetches only the
+	  scripts it shows; a character none of them has comes from the system
+	  faces that follow.
+	*/
+	--font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+	/* Fixed chrome metrics: header = 30px content + 2x6px padding + 1px border,
+	   footer = 24px content + 5px padding-top + 1px padding + 1px border. */
+	--header-height: 43px;
+	--footer-height: 31px;
+
+	/*
+	  COLOUR ROLES.
+
+	  What follows are the roles a page actually paints with, and a role may
+	  need a different value in each theme to go on doing the same job.
+
+	  The neutrals are graphite: one cool hue (OKLCH H ~ 250) at a very low
+	  chroma, from the paper of the page to the ink of the header, so no grey
+	  reads warmer or colder than the one beside it. Colour is kept for what
+	  means something -- the accent, the highlight, success -- and stands out
+	  the more for being the only colour there is.
+	*/
+
+	/* Light mode (default) */
+	--bg-primary: #ffffff;
+	--bg-secondary: #f2f4f6;
+	--bg-surface: #f8f9fb;
+	--text-primary: #161b22;
+	--text-secondary: #454e59;
+	/* 5.2:1 on --bg-secondary, the darkest surface it is written on. */
+	--text-muted: #5d6773;
+	--border-color: #dbe0e6;
+	--input-bg: #ffffff;
+	/* 3:1 against every page surface: the border IS the field (WCAG 1.4.11). */
+	--input-border: #848e9a;
+	--input-text: #161b22;
+	--header-bg: #13171c;
+	--header-text: #e9ecef;
+	--footer-bg: #13171c;
+	--footer-text: #b4bcc6;
+	--link-color: #a5432f;
+	--shadow-color: rgba(19, 23, 28, 0.12);
+	--code-bg: #f2f4f6;
+	--code-text: #161b22;
+	--overlay-bg: rgba(9, 11, 14, 0.45);
+	/* Under the open menu: lighter than a dialog's, as the page stays in view. */
+	--menu-scrim: rgba(19, 23, 28, 0.18);
+	--modal-bg: #ffffff;
+	--table-border: #dbe0e6;
+	--table-stripe: #f8f9fb;
+	--scrollbar-thumb: #bcc3cb;
+	--scrollbar-track: #eef1f4;
+	/* Readable text on a --color-kvot-bright fill; white gives only 1.8:1. */
+	--on-bright: #161b22;
+	/*
+	  THE HIGHLIGHT AS A LINE, rather than as a fill.
+
+	  --color-kvot-bright works as a fill in either theme: put --on-bright on
+	  it and that is 9.9:1. It does not work as a *stroke* on a light page.
+	  #f3b87b is 1.76:1 against white, so a 1px hover border or a 2px focus
+	  ring drawn in it is very nearly not there -- and a focus ring has to
+	  clear 3:1 (WCAG 1.4.11). This is the same colour carried down in
+	  lightness until it can be seen on paper (4.3:1); in the dark theme the
+	  highlight already clears 3:1 and this is simply that colour.
+
+	  Use --color-kvot-bright for fills, and for anything drawn on the dark
+	  chrome (header, footer, nav toggle). Use --accent-line for outlines,
+	  hover borders and focus rings drawn on the page itself.
+	*/
+	--accent-line: #b0682a;
+	/*
+	  --color-kvot-primary is the green face of the logo and stays where it
+	  is. This is that green as a usable signal colour: the logo green is
+	  1.7:1 on the dark page.
+	*/
+	--accent-success: #4f7034;
+	/*
+	  THE ACCENT AS A SOLID FILL CARRYING WHITE TEXT (5.8:1).
+
+	  It is per-theme because the two requirements nearly collide on a dark
+	  page: white at 4.5:1 caps the fill's relative luminance at 0.183, while
+	  clearing 3:1 against the --bg-surface panel needs at least 0.143. Light
+	  can afford the darker, safer fill; dark takes one near the top of that
+	  narrow window (white 4.7:1, panel 3.5:1).
+	*/
+	--accent-fill: #a8473a;
+	/* The accent as TEXT on a page surface or on a faint accent tint. */
+	--accent-text: #9b3f2f;
+	/*
+	  The hover for an --accent-fill button. It can only ever be DARKER: the
+	  dark theme's fill already sits at the lightest a fill can be and still
+	  carry white at 4.5:1, so lightening a hover takes the label under. Set as
+	  a value rather than a `filter: brightness()`, because a filter darkens the
+	  label along with the fill and quietly costs contrast rather than gaining
+	  it.
+	*/
+	--accent-fill-hover: #8f3b30;
+	/* Corners: small and alike everywhere the shared chrome draws a box. */
+	--radius-sm: 3px;
+	--radius: 6px;
+	/* The squared paper under the landing page's heading. */
+	--grid-dot: #cdd4db;
+}
+
+[data-theme="dark"] {
+	/*
+	  The accent on a dark page has two jobs that pull apart: as text it needs
+	  4.5:1 on the page, and white on it as a fill wants it dark. This value
+	  meets the first (4.6:1) and comes as near the second as the first allows
+	  (4.2:1, where the logo's terracotta gave 3.9:1).
+	*/
+	--color-kvot-accent: #c0604c;
+	--bg-primary: #0d1015;
+	--bg-secondary: #151a20;
+	--bg-surface: #1b2128;
+	--text-primary: #e4e8ec;
+	--text-secondary: #b0b9c3;
+	/* 6.0:1 on --bg-surface, the lightest surface it is written on. */
+	--text-muted: #949ea9;
+	--border-color: #2c343d;
+	--input-bg: #151a20;
+	--input-border: #6f7a86;
+	--input-text: #e4e8ec;
+	--header-bg: #090b0e;
+	--header-text: #e9ecef;
+	--footer-bg: #090b0e;
+	--footer-text: #a3acb6;
+	--link-color: #f0a184;
+	--shadow-color: rgba(0, 0, 0, 0.5);
+	--code-bg: #151a20;
+	--code-text: #e4e8ec;
+	--overlay-bg: rgba(0, 0, 0, 0.7);
+	--menu-scrim: rgba(0, 0, 0, 0.45);
+	--modal-bg: #151a20;
+	--table-border: #2c343d;
+	--table-stripe: #1b2128;
+	--scrollbar-thumb: #3f4852;
+	--scrollbar-track: #151a20;
+	--on-bright: #161b22;
+	--accent-line: #f3b87b;
+	--accent-success: #9bba7d;
+	--accent-fill: #b65848;
+	--accent-text: #ec9a86;
+	--accent-fill-hover: #a14d3f;
+	--grid-dot: #29313a;
+}
+
+/*
+  WHICH WAY ROUND THE PAGE IS.
+
+  Scrollbars, checkboxes, radios, selects, the spin buttons on a number field
+  and the native pickers are painted by the browser, not from the variables
+  above, and the browser paints them for a light page unless told otherwise.
+  Telling it is `color-scheme`, and without it a dark page gets a white
+  scrollbar down the side of every panel that scrolls and a bright blue tick in
+  every checkbox. It belongs here because it is true of every page: rdc.css and
+  rb.css had each grown their own answer for scrollbars alone, and the pages
+  with no answer of their own (facsimile.html, proj.html) were left light.
+
+  `scrollbar-color` is inherited, so the one declaration reaches every scroll
+  container on the page, and it finally reads the two variables above -- which
+  have been defined for both themes all along with nothing using them. There
+  are deliberately no ::-webkit-scrollbar rules here: in Chrome their mere
+  presence switches the whole scrollbar to the custom path, which would
+  override what rdc.css and rb.css already do for themselves (rdc.html loads
+  its own stylesheet BEFORE this one, so these rules would win).
+*/
+:root {
+	color-scheme: light;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+	/*
+	  Progress bars and anything else still drawn by the browser. Checkboxes
+	  are drawn below instead, for the reason given there.
+	*/
+	accent-color: var(--color-kvot-accent);
+	/* The fill of a ticked box. A page may set its own. */
+	--check-fill: var(--color-kvot-accent);
+}
+
+/*
+  CHECKBOXES AND RADIOS, DRAWN HERE RATHER THAN BY THE BROWSER.
+
+  `accent-color` alone is not enough: a browser paints a native control in its
+  window-inactive state when the window is not the key one, and on macOS that
+  means the tint is dropped for grey. Click on another window and every ticked
+  box on the page goes colourless. No property stops that while the control is
+  the browser's to draw -- so `appearance: none` takes it away from the browser
+  and everything below is ours, in every state, focused window or not.
+
+  The size is the 13px the browser used, and the margins are left alone, so
+  nothing on any page moves. --check-fill is a variable so a page can still
+  have its own colour; the tick is white and baked into the image, so a fill
+  light enough to lose it wants a page rule of its own.
+*/
+input[type="checkbox"],
+input[type="radio"] {
+	appearance: none;
+	-webkit-appearance: none;
+	box-sizing: border-box;
+	width: 13px;
+	height: 13px;
+	flex: none;
+	border: 1px solid var(--input-border);
+	border-radius: 3px;
+	background-color: var(--input-bg);
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 11px 11px;
+	cursor: pointer;
+}
+
+input[type="radio"] { border-radius: 50%; }
+
+input[type="checkbox"]:hover:not(:disabled),
+input[type="radio"]:hover:not(:disabled) { border-color: var(--check-fill); }
+
+input[type="checkbox"]:checked,
+input[type="checkbox"]:indeterminate,
+input[type="radio"]:checked {
+	background-color: var(--check-fill);
+	border-color: var(--check-fill);
+}
+
+input[type="checkbox"]:checked {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+}
+
+input[type="checkbox"]:indeterminate {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' d='M4 8h8'/%3E%3C/svg%3E");
+}
+
+input[type="radio"]:checked {
+	background-image: radial-gradient(circle at center, #fff 0 34%, transparent 36%);
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled { opacity: 0.55; cursor: not-allowed; }
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+	outline: 2px solid var(--check-fill);
+	outline-offset: 1px;
+}
+
+[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+/*
+  THE FACES. IBM's own split files, unmodified: the licence reserves the name
+  "Plex", so a subset of our own would have to be renamed, and IBM's split is
+  already what a subset would be for -- a page fetches the Latin it shows, and
+  Greek, extended Latin or the symbols (arrows, sub- and superscript digits,
+  the common operators) only once it shows one. SemiBold answers for both 600
+  and 700, so bold text is drawn by a real face, never thickened by the
+  browser. `swap` shows the text in the fallback at once rather than leaving
+  it blank while a file arrives.
+*/
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Regular-Latin1.woff2) format('woff2');
+	unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Regular-Latin2.woff2) format('woff2');
+	unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Regular-Latin3.woff2) format('woff2');
+	unicode-range: U+0102-0103, U+01CD-01DC, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Regular-Greek.woff2) format('woff2');
+	unicode-range: U+037E, U+0386-038A, U+038C, U+038E-03A1, U+03A3-03CE; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Regular-Pi.woff2) format('woff2');
+	unicode-range: U+0E3F, U+2000-200D, U+2015, U+2028-2029, U+202F, U+2032-2033, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: italic; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Italic-Latin1.woff2) format('woff2');
+	unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: italic; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Italic-Latin2.woff2) format('woff2');
+	unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: italic; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Italic-Latin3.woff2) format('woff2');
+	unicode-range: U+0102-0103, U+01CD-01DC, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: italic; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Italic-Greek.woff2) format('woff2');
+	unicode-range: U+037E, U+0386-038A, U+038C, U+038E-03A1, U+03A3-03CE; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: italic; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Italic-Pi.woff2) format('woff2');
+	unicode-range: U+0E3F, U+2000-200D, U+2015, U+2028-2029, U+202F, U+2032-2033, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Medium-Latin1.woff2) format('woff2');
+	unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Medium-Latin2.woff2) format('woff2');
+	unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Medium-Latin3.woff2) format('woff2');
+	unicode-range: U+0102-0103, U+01CD-01DC, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Medium-Greek.woff2) format('woff2');
+	unicode-range: U+037E, U+0386-038A, U+038C, U+038E-03A1, U+03A3-03CE; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-Medium-Pi.woff2) format('woff2');
+	unicode-range: U+0E3F, U+2000-200D, U+2015, U+2028-2029, U+202F, U+2032-2033, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-SemiBold-Latin1.woff2) format('woff2');
+	unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-SemiBold-Latin2.woff2) format('woff2');
+	unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-SemiBold-Latin3.woff2) format('woff2');
+	unicode-range: U+0102-0103, U+01CD-01DC, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-SemiBold-Greek.woff2) format('woff2');
+	unicode-range: U+037E, U+0386-038A, U+038C, U+038E-03A1, U+03A3-03CE; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-sans/IBMPlexSans-SemiBold-Pi.woff2) format('woff2');
+	unicode-range: U+0E3F, U+2000-200D, U+2015, U+2028-2029, U+202F, U+2032-2033, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Regular-Latin1.woff2) format('woff2');
+	unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Regular-Latin2.woff2) format('woff2');
+	unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Regular-Latin3.woff2) format('woff2');
+	unicode-range: U+0102-0103, U+01CD-01DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Regular-Pi.woff2) format('woff2');
+	unicode-range: U+03C0, U+0E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Medium-Latin1.woff2) format('woff2');
+	unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Medium-Latin2.woff2) format('woff2');
+	unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Medium-Latin3.woff2) format('woff2');
+	unicode-range: U+0102-0103, U+01CD-01DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-Medium-Pi.woff2) format('woff2');
+	unicode-range: U+03C0, U+0E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-SemiBold-Latin1.woff2) format('woff2');
+	unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-SemiBold-Latin2.woff2) format('woff2');
+	unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-SemiBold-Latin3.woff2) format('woff2');
+	unicode-range: U+0102-0103, U+01CD-01DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600 700; font-display: swap;
+	src: url(../../vendors/font/ibm-plex-mono/IBMPlexMono-SemiBold-Pi.woff2) format('woff2');
+	unicode-range: U+03C0, U+0E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD; }
+
+body{
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.nav-toggle {
+  position: fixed;
+  cursor: pointer;
+  top:0;
+  right:0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0px;
+  margin: 16px;
+  line-height: 0;
+  z-index: 1000000001;
+}
+
+.nav-toggle:focus-visible {
+  outline: 2px solid var(--color-kvot-bright);
+  outline-offset: 3px;
+}
+
+.nav-toggle [class*='bar-'] {
+  background: var(--header-text);
+  display: block;
+  -webkit-transform: rotate(0deg);
+          transform: rotate(0deg);
+  -webkit-transition: .2s ease all;
+          transition: .2s ease all;
+  
+  /* 
+   * ENLARGED FOR PRESENTATION
+   * Keep these values at the same proportion 
+   * for it to look correct
+  border-radius: 4px;
+  height: 4px;
+  width: 50px;
+  margin-bottom: 8px;
+  */
+  border-radius: 2px;
+  height: 2px;
+  width: 25px;
+  margin-bottom: 4px;
+}
+
+.nav-toggle .bar-bot {
+  margin-bottom: 0;
+}
+
+.opened .bar-top {
+  -webkit-transform: rotate(45deg);
+          transform: rotate(45deg);
+  -webkit-transform-origin: 15% 15%;
+          transform-origin: 15% 15%;
+}
+.opened .bar-mid {
+  opacity: 0;
+}
+.opened .bar-bot {
+  -webkit-transform: rotate(45deg);
+          transform: rotate(-45deg);
+  -webkit-transform-origin: 15% 95%;
+          transform-origin: 15% 95%;
+}
+/*
+  THE MENU. #menu is a layer over the window below the header that dims the
+  page while the menu is open, and .nav-panel is the menu on it. Closed, the
+  layer is hidden and lets every click through. Its visibility flips at once
+  on opening, so the find field can take focus in the same moment, and only
+  after the fade on closing.
+*/
+#menu {
+  position: fixed;
+  top: var(--header-height);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000000000;
+  background: var(--menu-scrim);
+  font-family: var(--font-sans);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+#menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, visibility 0s;
+}
+/* The find field hides what it leaves out with [hidden]; no display given
+   below may bring it back. */
+#menu [hidden] {
+  display: none !important;
+}
+.nav-panel {
+  position: absolute;
+  top: 1px;
+  right: 8px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(820px, calc(100vw - 16px));
+  max-height: calc(100% - 9px);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px var(--shadow-color);
+  transform: translateY(-8px);
+  transition: transform 0.2s ease;
+}
+#menu.open .nav-panel {
+  transform: none;
+}
+.nav-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+.nav-find {
+  position: relative;
+  display: flex;
+  flex: 0 1 320px;
+  min-width: 0;
+}
+.nav-find svg {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.nav-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px 0 35px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  font: inherit;
+  /* iOS zooms into any field under 16px, on a phone held either way up, and
+     leaves the page zoomed. */
+  font-size: 16px;
+}
+.nav-search::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.nav-search:focus {
+  outline: none;
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 1px var(--accent-line);
+}
+/* The browser's own clear button is blue; this one is the page's colour. */
+.nav-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  background: var(--text-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+.nav-home {
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 15px;
+  text-decoration: none;
+}
+.nav-groups {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px 4px;
+}
+/* The columns are inside the scroller rather than on it: a multi-column box
+   of limited height adds columns sideways instead of growing downwards, and
+   a short window would then have to be scrolled across. */
+.nav-cols {
+  column-width: 220px;
+  column-count: 3;
+  column-gap: 14px;
+}
+.nav-group {
+  break-inside: avoid;
+  padding-bottom: 10px;
+}
+/* A heading is a label, set as the page's other labels are: small mono
+   capitals. */
+.nav-group-label {
+  padding: 6px 10px 4px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-groups a,
+.nav-groups .nav-current {
+  display: block;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+#menu a:hover,
+.nav-groups a.nav-picked {
+  background: var(--bg-secondary);
+  color: var(--link-color);
+}
+#menu a:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: -2px;
+}
+/* The page one is on, in its place but not a link. */
+#menu .nav-current {
+  background: var(--bg-secondary);
+  box-shadow: inset 3px 0 0 var(--accent-line);
+  color: var(--link-color);
+}
+/* What Enter in the find field opens. */
+.nav-groups a.nav-picked::after {
+  content: '\21B5';
+  float: right;
+  margin-left: 8px;
+  color: var(--text-muted);
+}
+.nav-empty {
+  margin: 0;
+  padding: 6px 10px 16px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+.nav-empty:empty {
+  display: none;
+}
+/* A phone, or a window as narrow: the menu is a sheet over everything below
+   the header, scrolled as a whole, and the field is as wide as it can be. */
+@media (max-width: 700px) {
+  .nav-panel {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .nav-find {
+    flex: 1 1 auto;
+  }
+  .nav-search {
+    height: 40px;
+  }
+  .nav-home,
+  .nav-groups a,
+  .nav-groups .nav-current,
+  .nav-empty {
+    font-size: 16px;
+  }
+}
+/* One column, and no multi-column box: a heading can then stick to the top
+   while its projects scroll under it. */
+@media (max-width: 560px) {
+  .nav-groups {
+    padding-top: 0;
+  }
+  .nav-cols {
+    column-count: auto;
+    column-width: auto;
+  }
+  .nav-group-label {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: 12px;
+    background: var(--bg-surface);
+  }
+}
+/* A fingertip needs more to aim at than a pointer does: 44px a row. */
+@media (pointer: coarse) {
+  .nav-home,
+  .nav-groups a,
+  .nav-groups .nav-current {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu,
+  #menu.open,
+  .nav-panel {
+    transition: none;
+  }
+}
+
+
+header {
+     display: grid;
+     grid-template-columns: 60px auto 180px 80px;
+     position: fixed;
+     top: 0;
+     left: 0;
+     /* Anchored both sides rather than width:100%: with content-box
+        sizing the padding is added to that width, which made the header
+        12px wider than the screen. */
+     right: 0;
+     /* A hairline lighter than the bar itself: it is what separates the bar
+        from a dark page, and on a light one there is nothing to separate. */
+     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+     background: var(--header-bg);
+     color: var(--header-text);
+     height: 30px;
+     padding:6px;
+     z-index: 10000;
+     transition: background-color 0.3s ease, color 0.3s ease;
+}
+ header .logo {
+     margin-left: 0px;
+     margin-top: 0px;
+     text-align: left;
+     height: 30px;
+     transition: all 1s;
+     transform-origin: 50% 50%;
+}
+
+.stRight{
+  fill: var(--logo-right);
+}
+.stTop{
+  fill: var(--logo-top);
+}
+.stLeft{
+  fill: var(--logo-left);
+}
+/* The page's name, set off from the mark by a rule, as an application's
+   window names the document it has open. */
+header .title {
+  margin: 0 0 0 10px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 30px;
+  text-align: left;
+  color: var(--header-text);
+}
+header .title:empty {
+  border-left: 0;
+}
+header input {
+width:140px;
+border-radius: var(--radius-sm);
+border: 1px solid var(--input-border);
+margin-top:4px;
+padding:1px;
+padding-left:8px;
+height: 22px;
+}
+header input:focus::placeholder {
+color: transparent;
+}
+footer {
+   position: fixed;
+   bottom: 0;
+   left: 0;
+   right: 0;
+   /* Above the page's own layers, which the page scrolls under the footer -
+      a map, a table's sticky header row, a resize handle, all under 10 -
+      and below its overlays: toasts, panels and menus, 20 and up. With no
+      z-index, any of the page's layers covered the footer. */
+   z-index: 10;
+   border-top: 1px solid rgba(255, 255, 255, 0.09);
+   background: var(--footer-bg);
+   color: var(--footer-text);
+   height: 24px;
+   padding:1px;
+   text-align:center;
+   /* A status line: the mono face, small, and every part of it in the
+      footer's own colour, links and icons included, until pointed at. */
+   font-family: var(--font-mono);
+   font-size: 12px;
+   letter-spacing: 0.01em;
+   padding-top:5px;
+   transition: background-color 0.3s ease, color 0.3s ease;
+}
+footer a {
+   color: inherit;
+}
+footer a:hover {
+   color: var(--color-kvot-bright);
+}
+
+.footer-content {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 100%;
+   position: relative;
+}
+
+footer .theme-toggle {
+   position: absolute;
+   right: 8px;
+   top: 50%;
+   transform: translateY(-50%);
+}
+
+/* A phone. The footer is one line tall, and at 390px its text did not fit:
+   the end of it wrapped onto a second line below the bottom of the screen,
+   where only pulling the page up could show it, and the theme switch sat on
+   the last icon. The street address gives way (the map button beside it
+   still shows where the office is), the line never wraps, and the switch
+   keeps a strip of its own at the right. */
+@media (max-width: 560px) {
+   .footer-address { display: none; }
+   .footer-content { box-sizing: border-box; padding-right: 38px; }
+   /* The mono face's space is as wide as a letter (7px here), and the line
+      has a dozen of them between its icons: brought down to a sans
+      space's 3px, the line fits beside the switch again. */
+   .footer-center { white-space: nowrap; word-spacing: -0.35em; }
+}
+/* Narrower still (the first iPhone SE), the name goes too: the logo in the
+   header carries it. */
+@media (max-width: 359px) {
+   .footer-name { display: none; }
+}
+
+.content {
+  position: absolute;
+  top: var(--header-height);
+  left: 0;
+  width:100%;
+  height: calc(100vh - var(--header-height) - var(--footer-height));
+  /* dvh follows the browser's own chrome as it retracts; the vh line
+     above stays as the fallback. */
+  height: calc(100dvh - var(--header-height) - var(--footer-height));
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+/* ==========================================================================
+   LANDING PAGE
+   ========================================================================== */
+.landing {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  /*
+    Squared paper under the top of the page: a dot every 22px, fading into the
+    plain page by 380px. Both layers scroll with the page (`local`), and the
+    fade, once it has reached the page's colour, holds it to the bottom, so
+    the dots are only ever behind the heading.
+  */
+  background:
+    linear-gradient(to bottom, transparent 0, var(--bg-primary) 380px) 0 0 / 100% 100% no-repeat local,
+    radial-gradient(circle, var(--grid-dot) 1px, transparent 1.4px) 11px 11px / 22px 22px local;
+}
+.landing-inner {
+  box-sizing: border-box;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px 56px;
+}
+.landing h1 {
+  margin: 0 0 14px;
+  font-size: 2.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.landing .tagline {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.landing h2 {
+  margin: 48px 0 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.landing a:hover {
+  text-decoration: underline;
+}
+
+/* The projects under the same headings as the menu, a grid of cards each. */
+.project-group + .project-group {
+  margin-top: 32px;
+}
+.project-group-title {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 12px;
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 13px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.project-card:hover {
+  border-color: var(--accent-line);
+  box-shadow: 0 4px 14px var(--shadow-color);
+  text-decoration: none;
+}
+.project-card:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+.project-card-title {
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+.project-card:hover .project-card-title {
+  color: var(--link-color);
+}
+.project-card-desc {
+  flex: 1 1 auto;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+/* The page's own address, as a program would name it. */
+.project-card-path {
+  padding-top: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+.project-card-path::after {
+  content: ' \2192';
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.project-card:hover .project-card-path {
+  color: var(--link-color);
+}
+.project-card:hover .project-card-path::after {
+  opacity: 1;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 8px 40px;
+}
+.contact-table {
+  border-collapse: collapse;
+}
+.contact-table td {
+  padding: 7px 14px 7px 0;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+.contact-table .icon-cell {
+  width: 40px;
+  text-align: center;
+}
+.contact-table svg {
+  height: 22px;
+  fill: var(--text-secondary);
+}
+.link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.9;
+}
+
+/* Copy-to-clipboard control: a real button, so it can be tabbed to. */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  cursor: pointer;
+}
+.copy-btn:hover {
+  border-color: var(--border-color);
+  background: var(--bg-secondary);
+}
+.copy-btn:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
+}
+.copy-btn .copy-hint {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* ==========================================================================
+   NARROW SCREENS
+   ========================================================================== */
+/*
+  The header is a grid of 60px + auto + 180px + 80px. On a phone the fixed
+  columns leave the title too little room and it wraps to a second line, which
+  a 43px fixed header cannot hold — it lands on the page instead. The middle
+  column is allowed to shrink, the third to collapse when it is empty, and the
+  last keeps clear of the nav toggle that floats over that corner.
+*/
+@media (max-width: 700px) {
+  header {
+    grid-template-columns: 52px minmax(0, 1fr) auto 46px;
+  }
+  header .title {
+    margin: 0 0 0 6px;
+    align-self: center;
+    font-size: 1.05rem;
+    /* Truncating a long title is honest; spilling it over the page is not. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The landing page. Its grids collapse to one column on their own, so
+     what is left is the room around them and the size of what has to be
+     hit: the mail and phone links are a line of text, 18px tall, which is
+     well under what a fingertip can aim at. */
+  .landing-inner {
+    padding: 24px 16px 48px;
+  }
+  .landing h2 {
+    margin: 32px 0 14px;
+  }
+}
+
+/*
+  Touch, at any width. A tablet is a touch device at 768px, where a
+  width-keyed rule has already stopped applying, and a narrow desktop
+  window is still driven by a mouse.
+*/
+@media (pointer: coarse) {
+  .contact-table td {
+    padding: 3px 10px 3px 0;
+  }
+  .contact-table a {
+    display: inline-block;
+    padding: 10px 2px;
+  }
+  .copy-btn {
+    padding: 8px;
+  }
+  /* Inline, so this padding enlarges what the link catches without
+     moving the sentence it is part of. */
+  .link-list a {
+    padding: 5px 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-card:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+.logolarge {
+  
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+   
+    width: 500px;
+    height: 500px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    opacity:0.1;
+}
+
+
+h1 {
+	font-family: var(--font-sans);
+}
+ a {
+     color: var(--link-color);
+     text-decoration: none;
+}
+ .smallsvg:hover {
+     fill: var(--color-kvot-bright);
+     cursor:pointer;
+}
+ .icon-btn {
+     padding: 0;
+     border: 0;
+     background: none;
+     color: inherit;
+     line-height: 0;
+     cursor: pointer;
+     vertical-align: bottom;
+}
+ footer a:focus-visible,
+ footer button:focus-visible {
+     outline: 2px solid var(--color-kvot-bright);
+     outline-offset: 2px;
+     border-radius: 3px;
+}
+ .smallsvg {
+     fill: currentColor;
+     vertical-align: bottom;
+     height: 15px;
+     transition: fill 0.15s ease;
+}
+ .navbarsvg:hover {
+     fill: var(--color-kvot-accent);
+     transform: scale(1.2);
+}
+ .navbarsvg {
+     padding-top:5px;
+     fill: var(--color-kvot-bright);
+     vertical-align: middle;
+     height: 40px;
+     transition: all 1s;
+     transform-origin: 50% 50%;
+}
+ .left {
+     position: absolute;
+     left: 0;
+    /*border-right: #bb6c5d solid 1px;
+    */
+     width:329px;
+     height:100%;
+     padding-left:20px;
+    /*background: #f3b87b;
+    */
+}
+ .right {
+     position: absolute;
+     right: 0;
+     width:calc(100% - 350px);
+     height:100%;
+}
+/* The office map, revealed by the address icon in the footer. It sits above
+   page content but below the navigation menu (z-index 1000000000). */
+#kvotmap {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  width: 100%;
+  height: calc(100vh - var(--header-height) - var(--footer-height));
+  /* dvh follows the browser's own chrome as it retracts; the vh line
+     above stays as the fallback. */
+  height: calc(100dvh - var(--header-height) - var(--footer-height));
+  visibility: hidden;
+  z-index: 200000;
+}
+
+/* ── Leaflet chrome in dark mode ───────────────────────────────────────────
+   The basemap itself switches to Jawg's dark cartography with the theme
+   (themedTileLayer in site.js); Leaflet's own furniture does not. Popups,
+   tooltips, the zoom buttons and the attribution strip are white by default
+   and glare against the dark tiles, so they are tinted here.
+
+   Every selector is anchored on html rather than on [data-theme] alone: the
+   footer map loads Leaflet's stylesheet on demand, which appends it after
+   this file, so a tie on specificity would go to Leaflet. */
+html[data-theme="dark"] .leaflet-container {
+  background: var(--bg-secondary);
+}
+html[data-theme="dark"] .leaflet-popup-content-wrapper,
+html[data-theme="dark"] .leaflet-popup-tip,
+html[data-theme="dark"] .leaflet-tooltip {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+html[data-theme="dark"] .leaflet-popup-content-wrapper,
+html[data-theme="dark"] .leaflet-tooltip {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+/* A tooltip's arrow is a border on a pseudo-element, one rule per direction,
+   and it has to follow the body it points away from. */
+html[data-theme="dark"] .leaflet-tooltip-top::before { border-top-color: var(--bg-surface); }
+html[data-theme="dark"] .leaflet-tooltip-bottom::before { border-bottom-color: var(--bg-surface); }
+html[data-theme="dark"] .leaflet-tooltip-left::before { border-left-color: var(--bg-surface); }
+html[data-theme="dark"] .leaflet-tooltip-right::before { border-right-color: var(--bg-surface); }
+html[data-theme="dark"] .leaflet-container a.leaflet-popup-close-button {
+  color: var(--text-secondary);
+}
+html[data-theme="dark"] .leaflet-container a.leaflet-popup-close-button:hover {
+  color: var(--text-primary);
+}
+html[data-theme="dark"] .leaflet-control-attribution {
+  background: rgba(15, 11, 8, 0.8);
+  color: var(--text-secondary);
+}
+html[data-theme="dark"] .leaflet-control-attribution a,
+html[data-theme="dark"] .leaflet-popup-content a {
+  color: var(--link-color);
+}
+html[data-theme="dark"] .leaflet-bar,
+html[data-theme="dark"] .leaflet-bar a {
+  border-color: var(--border-color);
+}
+html[data-theme="dark"] .leaflet-bar a {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+html[data-theme="dark"] .leaflet-bar a:hover,
+html[data-theme="dark"] .leaflet-bar a:focus {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+html[data-theme="dark"] .leaflet-bar a.leaflet-disabled {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+  .ui-draggable, .ui-droppable {
+    background-position: top;
+  }
+  table {
+    font-size: 1em;
+  }
+
+/* ==========================================================================
+   THEME TOGGLE BUTTON
+   ========================================================================== */
+/*
+  The switch shows a line drawing of where it goes -- a moon on a light page,
+  a sun on a dark one -- in the colour of the text around it. Its text is
+  still the emoji site.js writes, which scripts and tests read; the drawing
+  stands in for it, and the size here outranks the one a page's own bar gives
+  the emoji. Display is left to the pages: several show their switch only in
+  a full window.
+*/
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: var(--text-secondary);
+  transition: color 0.15s ease;
+  vertical-align: middle;
+}
+.theme-toggle::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.94 8.87A6 6 0 1 1 7.13 2.06 5 5 0 0 0 13.94 8.87z' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.94 8.87A6 6 0 1 1 7.13 2.06 5 5 0 0 0 13.94 8.87z' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-theme="dark"] .theme-toggle::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.theme-toggle:hover {
+  color: var(--text-primary);
+}
+footer .theme-toggle {
+  color: var(--footer-text);
+}
+footer .theme-toggle:hover {
+  color: var(--color-kvot-bright);
+}
+
+/* ==========================================================================
+   THEMED GENERIC ELEMENTS
+   ========================================================================== */
+input, select, textarea {
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  border-color: var(--input-border);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+fieldset {
+  border-color: var(--border-color);
+}
+
+legend {
+  color: var(--text-primary);
+}
+
+table {
+  color: var(--text-primary);
+}
+
+pre {
+  background-color: var(--code-bg);
+  color: var(--code-text);
+}
+
+/*
+  CHARTS. Plotly writes a face on every piece of text it draws, as an inline
+  style -- its own default ("Open Sans", then Verdana) wherever a layout names
+  none -- and measures the text on a copy of it, off-screen in
+  #js-plotly-tester. Both take the page's face here, so a chart is set in the
+  type around it and measured in the face it is drawn in. A chart exported as
+  a picture or to Excel keeps the faces its layout names, since neither can
+  see this rule.
+*/
+.js-plotly-plot .plotly text,
+#js-plotly-tester text {
+  font-family: var(--font-sans) !important;
+}
+
+/* ==========================================================================
+   FAILURE BANNER
+   Created on demand by showFailureBanner(); see resources/js/kvot-errors.js.
+   ========================================================================== */
+.failure-banner {
+  position: fixed;
+  z-index: 100000;
+  top: 52px;
+  left: 50%;
+  display: none;
+  align-items: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: min(680px, calc(100vw - 32px));
+  padding: 11px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--color-kvot-accent);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
+  color: var(--text-primary);
+  font-size: .86rem;
+  line-height: 1.45;
+}
+.failure-banner.show { display: flex; }
+/*
+  The banner carries information as well as failures now, so the accent says
+  which it is. Colour is the only difference — position, timing and the dismiss
+  control stay identical, so the thing does not move about depending on tone.
+*/
+.failure-banner.tone-info { border-color: var(--accent-line); }
+.failure-banner.tone-success { border-color: var(--accent-success); }
+.failure-banner.tone-error { border-color: var(--color-kvot-accent); }
+.failure-banner-text { flex: 1 1 auto; overflow-wrap: anywhere; }
+.failure-banner-close {
+  flex: 0 0 auto;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.failure-banner-close:hover { color: var(--color-kvot-accent); }

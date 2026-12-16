@@ -1,0 +1,2744 @@
+    /* ==========================================================================
+       1. BASE STYLES & CSS RESET
+       ========================================================================== */
+    * { box-sizing: border-box; }
+
+    /* ==========================================================================
+       2. CSS CUSTOM PROPERTIES (DESIGN TOKENS)
+       ========================================================================== */
+    /*
+      The brand colours, the neutrals and the two faces are kvot.css's, which
+      this page loads first; what is here is only what the Data Browser has
+      that the rest of the site does not, named after its own panels and
+      drawn from the site's tokens so the two cannot drift apart.
+    */
+    :root {
+      /* Panel & Surface Colors */
+      --color-panel-bg: var(--bg-surface);
+      --color-panel-border: var(--border-color);
+      --color-hover-bg: var(--bg-secondary);
+      --color-selected-bg: #e4e8ed;
+
+      /* Text Colors */
+      --color-text-primary: var(--text-primary);
+      --color-text-secondary: var(--text-secondary);
+      --color-text-muted: var(--text-muted);
+      --color-selected-text: var(--text-primary);
+
+      /*
+        A folder is yellow. The emoji that used to stand in for one is drawn by
+        the system font and came out grey in both themes, which is neither the
+        page's colour nor a folder's; these are drawn from the stylesheet
+        instead (see .rb-ico) so they follow the theme like everything else.
+      */
+      --color-folder: #d9962f;
+    }
+
+    [data-theme="dark"] {
+      --color-panel-bg: var(--bg-secondary);
+      --color-hover-bg: #202730;
+      --color-selected-bg: #2c343d;
+      /* Lighter, to carry against the dark panels. */
+      --color-folder: #f0b75f;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT
+       ========================================================================== */
+    body { 
+      font-family: var(--font-sans); 
+      margin: 0; 
+      padding: 0;
+      padding-top: 42px;
+      background: var(--bg-primary); 
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--color-text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* ==========================================================================
+       4. DRAG & DROP OVERLAY
+       ========================================================================== */
+    #dropOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(243, 184, 123, 0.15);
+      border: 4px dashed var(--color-kvot-bright);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    
+    #dropOverlay.active {
+      display: flex;
+    }
+    
+    #dropOverlay .message {
+      background: var(--color-panel-bg);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(19, 23, 28, 0.25);
+      font-size: 24px;
+      color: var(--color-kvot-primary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       5. THE FILES BAR
+       --------------------------------------------------------------------------
+       Above the two panels: the files open, a box each (#fileTabs; the class
+       names are those of the tabs they were), and at the right end Open and
+       the full window. They used to be tabs and buttons hanging from the
+       site's header, which made a tab of what is a tick, and left nothing in
+       the header a full window could hide. The trees' ∅ ∩ ∪ were here too,
+       and are now at the right of the tree's heading (.tree-mode-toggle).
+       ========================================================================== */
+    header, footer {
+      box-sizing: content-box;
+    }
+
+    header {
+      z-index: 1000000000;
+    }
+
+    /*
+      Its parts stand at the top: when the boxes wrap to more rows, the kvot
+      mark and the right end, with Open, stay on the first, rather than slide
+      down to the middle of the rows. Each part is a row high (28px, a box's
+      height) and centres what it holds, so on one row they line up as before.
+    */
+    .rb-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: none;
+      min-height: 30px;
+      /* The panels' 16px either side (.container), so the bar's ends are
+         theirs; the 10px above is the 10px between the bar and the panels. */
+      padding: 10px 16px 0;
+    }
+
+    .rb-files {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      /* Three rows of boxes, as an assessment's runs can make; past that the
+         boxes scroll rather than push the panels down. */
+      max-height: 98px;
+      overflow-y: auto;
+    }
+    .rb-files:not(:has(.file-tab)) {
+      display: none;
+    }
+    .rb-files-hint {
+      color: var(--color-text-muted);
+      font-size: 12px;
+      line-height: 28px;
+      white-space: nowrap;
+    }
+    /* The hint stands before Open at the right end, so that it reads on into
+       the button: "No files open: drop them on the page, or [Open]". */
+    .rb-bar:has(.file-tab) .rb-files-hint {
+      display: none;
+    }
+
+    /* A file: its tick, its place among the ticked ones, its name, and × to
+       close it. The label is the tick's, so a click on the number or the name
+       ticks too; a drag anywhere on the box moves it. */
+    .file-tab {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      max-width: 280px;
+      height: 28px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 6px;
+      background: var(--color-panel-bg);
+      box-shadow: 0 1px 2px rgba(19, 23, 28, 0.06);
+      color: var(--color-text-primary);
+      font-size: 12px;
+      cursor: grab;
+      user-select: none;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+    }
+    .file-tab:hover {
+      border-color: var(--color-text-muted);
+    }
+    /* Not ticked: in the list still, out of the tree and the charts. */
+    .file-tab.disabled {
+      border-style: dashed;
+      background: transparent;
+      box-shadow: none;
+      color: var(--color-text-muted);
+    }
+    .file-tab-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      height: 100%;
+      padding: 0 4px 0 8px;
+      cursor: pointer;
+    }
+    .file-tab-check {
+      flex: none;
+      margin: 0;
+      cursor: pointer;
+    }
+    /* 1 is the file the others are drawn against: in a chart of several, its
+       lines are full and theirs thinner (rb-chart.js). */
+    .file-tab-order {
+      flex: none;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 8px;
+      background: var(--accent-fill);
+      color: #fff;
+      font: 600 10px/16px var(--font-mono);
+      text-align: center;
+    }
+    .file-tab-order:empty {
+      display: none;
+    }
+    .file-tab-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-tab-close {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin-right: 2px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: none;
+      color: var(--color-text-muted);
+      font: 15px/1 var(--font-sans);
+      cursor: pointer;
+    }
+    .file-tab-close:hover {
+      background: var(--color-hover-bg);
+      color: var(--color-text-primary);
+    }
+    .file-tab-check:focus-visible,
+    .file-tab-close:focus-visible {
+      outline: 2px solid var(--accent-line);
+      outline-offset: 1px;
+    }
+
+    .file-tab-tooltip {
+      position: fixed;
+      z-index: 2147483647;
+      max-width: 360px;
+      min-width: 180px;
+      max-height: 55vh;
+      overflow: auto;
+      pointer-events: none;
+      background: var(--color-panel-bg);
+      border: 1px solid var(--color-panel-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      padding: 8px 10px;
+      color: var(--color-text-primary);
+      font-size: 12px;
+      line-height: 1.35;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .file-tab-tooltip-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--color-kvot-primary);
+      border-bottom: 1px solid var(--color-panel-border);
+      padding-bottom: 4px;
+    }
+
+    .file-tab-tooltip-info {
+      color: var(--color-text-primary);
+    }
+
+    .file-tab-tooltip-info > :first-child {
+      margin-top: 0;
+    }
+
+    .file-tab-tooltip-info > :last-child {
+      margin-bottom: 0;
+    }
+
+    .file-tab-tooltip-info p,
+    .file-tab-tooltip-info ul,
+    .file-tab-tooltip-info ol,
+    .file-tab-tooltip-info pre,
+    .file-tab-tooltip-info blockquote {
+      margin: 0.3em 0;
+    }
+
+    .file-tab-tooltip-info pre,
+    .file-tab-tooltip-info code {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chart-bg-tooltip {
+      position: fixed;
+      z-index: 2147483647;
+      pointer-events: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border);
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      white-space: nowrap;
+    }
+
+    .tree-info-tooltip {
+      position: fixed;
+      z-index: 2147483647;
+      pointer-events: none;
+      max-width: 420px;
+      max-height: 55vh;
+      overflow: auto;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--color-panel-border);
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      font-size: 12px;
+      line-height: 1.35;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .tree-info-tooltip > :first-child {
+      margin-top: 0;
+    }
+
+    .tree-info-tooltip > :last-child {
+      margin-bottom: 0;
+    }
+    
+    /* Open: the ways in, as a menu. It is a popover, so a click elsewhere or
+       Escape shuts it and it is drawn above everything; rb-tabs.js puts it
+       under its button and moves through it with the arrow keys. Each way's
+       few words come from data-hint. */
+    .rb-open {
+      display: flex;
+      flex: none;
+    }
+    .rb-open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px 0 12px;
+      border: 0;
+      border-radius: 6px;
+      /* The site's accent with white on it, as the buttons in the header had. */
+      background: var(--accent-fill);
+      color: #fff;
+      font: 600 12px var(--font-sans);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .rb-open-btn::after {
+      content: "";
+      margin-top: 2px;
+      border: 4px solid transparent;
+      border-top-color: currentColor;
+      border-bottom: 0;
+    }
+    .rb-open-btn:hover {
+      background: var(--accent-fill-hover);
+    }
+    .rb-open-btn:focus-visible {
+      outline: 2px solid var(--accent-line);
+      outline-offset: 2px;
+    }
+    .rb-menu {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      min-width: 17rem;
+      padding: 4px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 8px;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    .rb-menu-item {
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 5px;
+      background: none;
+      color: inherit;
+      font: 600 12px var(--font-sans);
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .rb-menu-item::after {
+      content: attr(data-hint);
+      margin-left: auto;
+      padding-left: 18px;
+      color: var(--color-text-muted);
+      font-weight: 400;
+      font-size: 11px;
+    }
+    .rb-menu-item:hover,
+    .rb-menu-item:focus-visible {
+      background: var(--color-hover-bg);
+      outline: none;
+    }
+    .rb-menu-sep {
+      height: 1px;
+      margin: 4px 6px;
+      background: var(--color-panel-border);
+    }
+
+    /* The right end: with no file open the hint, then Open, and the full
+       window's buttons, 4px apart as icons are, Open 8px from either side. */
+    .rb-bar-end {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+      margin-left: auto;
+    }
+    .rb-bar-end > .rb-files-hint,
+    .rb-bar-end > .rb-open {
+      margin-right: 4px;
+    }
+    .rb-bar-end > button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+    .rb-bar-end > button:hover {
+      background: var(--color-hover-bg);
+      color: var(--color-text-primary);
+    }
+    .rb-bar-end > button:focus-visible {
+      outline: 2px solid var(--accent-line);
+      outline-offset: -2px;
+    }
+    .rb-bar .file-load-ticker {
+      height: 28px;
+      margin-left: 0;
+    }
+    .rb-homelink {
+      flex: none;
+      align-items: center;
+      height: 28px;
+      margin-right: 2px;
+    }
+    .rb-homelink img {
+      display: block;
+      width: 22px;
+      height: 22px;
+    }
+
+    /*
+      The full window (the button at the bar's right end): the page without
+      the site's header and footer. There the kvot mark at the bar's left goes
+      to the home page and the site's light/dark switch stands beside the
+      button; otherwise they are the header's and the footer's own. The page's
+      head sets the class before the first paint when it was left on.
+    */
+    :root.rb-full { --header-height: 0px; --footer-height: 0px; }
+    :root.rb-full body { padding-top: 0; }
+    :root.rb-full body > header,
+    :root.rb-full body > footer,
+    :root.rb-full body > .nav-toggle,
+    :root.rb-full body > #menu,
+    :root.rb-full #kvotmap { display: none; }
+    .rb-bar .rb-fullonly { display: none; }
+    :root.rb-full .rb-bar .rb-fullonly { display: inline-flex; }
+    .rb-fullbtn .rb-full-in,
+    :root.rb-full .rb-fullbtn .rb-full-out { display: none; }
+    :root.rb-full .rb-fullbtn .rb-full-in { display: inline; }
+
+    /* The site's message banner (kvot.css .failure-banner, 52px from the top
+       of the window) under the files bar, not over its boxes and Open;
+       rb-tabs.js keeps --rb-bar-bottom. */
+    .failure-banner {
+      top: calc(var(--rb-bar-bottom, 80px) + 8px);
+    }
+
+    /* A phone: the boxes in one row that scrolls sideways, with the right
+       end, Open and the full window's buttons, always in sight. */
+    @media (max-width: 600px) {
+      .rb-bar { gap: 6px; padding: 8px 8px 0; }
+      .rb-files { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; }
+      .file-tab { max-width: 170px; }
+      .rb-files-hint { display: none; }
+    }
+
+    /*
+      Google Drive (rb-drive.js): its way in, and the welcome text that names
+      it, stay out of sight until a Google Cloud project is configured, which
+      puts rb-drive-ready on the root element. A `hidden` attribute loses to
+      any display the item is given, so it is said here as well.
+    */
+    .rb-menu-item[hidden] {
+      display: none;
+    }
+    html:not(.rb-drive-ready) .rb-drive-only {
+      display: none;
+    }
+    /* Its dialog says what it is open for: the picker, or the files that
+       "Open with" in Google Drive asked to open (rb-drive-launch). */
+    #driveDialog.rb-drive-launch .rb-drive-pick-only,
+    #driveDialog:not(.rb-drive-launch) .rb-drive-launch-only {
+      display: none;
+    }
+    /* The Close put on Google's picker when its face does not show
+       (watchDrivePicker): at the corner of Google's box, over its frame; at
+       the window's corner when the box is not found. */
+    .rb-drive-picker-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 1;
+      font-family: var(--font-sans);
+    }
+    .rb-drive-picker-close-loose {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1002;
+    }
+
+    /* URL dialog overlay & modal */
+    .url-dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .url-dialog {
+      background: var(--color-panel-bg);
+      border: 1px solid var(--color-panel-border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      width: 460px;
+      max-width: 92vw;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    }
+    .url-dialog h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--color-kvot-primary);
+    }
+    .url-dialog p {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--color-text-secondary);
+    }
+    .url-dialog p code {
+      background: var(--color-hover-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11.5px;
+    }
+    .url-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 12px;
+      font-size: 13px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 6px;
+      background: var(--color-hover-bg);
+      color: var(--color-text-secondary);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .url-input:focus {
+      border-color: var(--color-kvot-accent);
+    }
+    .url-error {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #d63031;
+    }
+    .url-dialog-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .url-btn {
+      padding: 7px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .url-btn-cancel {
+      background: var(--color-hover-bg);
+      color: var(--color-text-secondary);
+    }
+    .url-btn-cancel:hover {
+      background: var(--color-panel-border);
+    }
+    .url-btn-load {
+      background: var(--accent-fill);
+      color: #fff;
+    }
+    /* #a85d4f was a hair lighter than the old fill; against --accent-fill it
+       is the same luminance, i.e. no hover at all. --color-kvot-background is
+       no good either: on the dark theme it is 1.0:1 against the panel. */
+    .url-btn-load:hover {
+      background: var(--accent-fill-hover);
+    }
+    .url-btn-load:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    /* The VS Code dialog's Download is a link (the browser saves the file), drawn as the button beside it. */
+    a.url-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .vscode-release {
+      font-weight: 600;
+    }
+    .vscode-steps {
+      margin: 0 0 4px;
+      padding-left: 20px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--color-text-secondary);
+    }
+    .vscode-steps li + li {
+      margin-top: 6px;
+    }
+    /* The chart's Python button, and its dialog: wide, the code scrolling inside it. */
+    .chart-controls .python-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      line-height: 1;
+    }
+    .python-dialog {
+      width: 1040px;
+      max-width: 94vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+    .python-dialog p code {
+      overflow-wrap: anywhere;
+    }
+    /* Save, in the note, for a run opened from an Ecolego assessment. */
+    .python-dialog .python-save-run {
+      padding: 2px 10px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .python-code {
+      --py-syn-k: #8a2c99;      /* keywords */
+      --py-syn-s: #2c7a34;      /* strings */
+      --py-syn-n: #a85400;      /* numbers */
+      --py-syn-c: #7b7b7b;      /* comments */
+      --py-syn-b: #1f5fa8;      /* built-ins */
+      --py-syn-f: #1f5fa8;      /* names being defined */
+      --py-syn-d: #99512b;      /* decorators */
+      flex: 1 1 auto;
+      min-height: 140px;
+      max-height: 64vh;
+      overflow: auto;
+      margin: 0;
+      padding: 10px 0;
+      background: var(--code-bg);
+      border: 1px solid var(--color-panel-border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--color-text-primary);
+      counter-reset: pyline;
+      tab-size: 4;
+    }
+    [data-theme="dark"] .python-code {
+      --py-syn-k: #d596f0;
+      --py-syn-s: #93d493;
+      --py-syn-n: #f2ab62;
+      --py-syn-c: #9a9a9a;
+      --py-syn-b: #86b8ff;
+      --py-syn-f: #86b8ff;
+      --py-syn-d: #e3a676;
+      background: var(--code-bg);
+    }
+    .python-code:focus-visible {
+      outline: 2px solid var(--color-kvot-accent);
+      outline-offset: 1px;
+    }
+    /* A line a block, its number drawn beside it (not text: a copy leaves it out). */
+    .python-code .ln {
+      display: block;
+      white-space: pre;
+      padding-right: 16px;
+    }
+    .python-code .ln::before {
+      counter-increment: pyline;
+      content: counter(pyline);
+      display: inline-block;
+      width: 3.4em;
+      margin-right: 1.2em;
+      text-align: right;
+      color: var(--color-text-muted);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .python-code .t-k { color: var(--py-syn-k); }
+    .python-code .t-s { color: var(--py-syn-s); }
+    .python-code .t-n { color: var(--py-syn-n); }
+    .python-code .t-c { color: var(--py-syn-c); font-style: italic; }
+    .python-code .t-b { color: var(--py-syn-b); }
+    .python-code .t-f { color: var(--py-syn-f); font-weight: 600; }
+    .python-code .t-d { color: var(--py-syn-d); }
+    .python-copied {
+      margin-right: auto;
+      align-self: center;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+    }
+    .vscode-steps code, .vscode-steps kbd {
+      background: var(--color-hover-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+
+    .sample-data-list {
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 12px 0;
+    }
+    .sample-data-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sample-data-item:hover {
+      background: rgba(128, 128, 128, 0.1);
+    }
+    .sample-data-item input[type="checkbox"] {
+      flex-shrink: 0;
+    }
+    .sample-data-item label {
+      cursor: pointer;
+      font-size: 13px;
+      word-break: break-all;
+    }
+    .sample-data-empty {
+      padding: 16px;
+      text-align: center;
+      color: var(--color-text-muted, #888);
+      font-size: 13px;
+    }
+    /* rbAskChoices: the sample-data list, a line of detail under each name,
+       and the box that ticks them all set off from the rest. */
+    .rb-ask-choices .sample-data-item {
+      align-items: flex-start;
+      font-size: 13px;
+      color: var(--color-text-primary);
+    }
+    .rb-ask-choices input[type="checkbox"] {
+      margin-top: 2px;
+    }
+    .rb-ask-choice {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .rb-ask-detail {
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+    }
+    .rb-ask-choices .rb-ask-all {
+      border-bottom: 1px solid var(--color-panel-border);
+      border-radius: 4px 4px 0 0;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    /* How many values to draw (rb-smui.js): radio rows, the last with a field. */
+    .rb-sample-choices input[type="radio"] {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .rb-sample-other {
+      margin-top: 6px;
+      max-width: 160px;
+    }
+
+    /* The tree's menu (rb-smui.js): the selection named, then what can be
+       done with it. */
+    .rb-tree-menu {
+      position: fixed;
+      z-index: 10000;
+      min-width: 230px;
+      max-width: min(380px, 92vw);
+      padding: 4px;
+      background: var(--color-panel-bg);
+      border: 1px solid var(--color-panel-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      font-size: 13px;
+    }
+    .rb-tree-menu-head {
+      margin-bottom: 4px;
+      padding: 5px 10px 6px;
+      border-bottom: 1px solid var(--color-panel-border);
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rb-tree-menu-item {
+      display: block;
+      width: 100%;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 5px;
+      background: none;
+      color: var(--color-text-primary);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .rb-tree-menu-item:hover,
+    .rb-tree-menu-item:focus-visible {
+      background: var(--color-hover-bg);
+      outline: none;
+    }
+
+    /* ==========================================================================
+       6. MAIN LAYOUT & PANELS
+       ========================================================================== */
+    .container { 
+      display: flex; 
+      gap: 4px;
+      /* 10px under the files bar (.rb-bar), which has the 16px either side. */
+      padding: 10px 16px 16px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    #leftPanel {
+      flex: 0 0 350px;
+      min-width: 150px;
+      max-width: 60%;
+    }
+
+    .resize-handle {
+      width: 8px;
+      cursor: col-resize;
+      background: transparent;
+      flex-shrink: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .resize-handle::after {
+      content: '';
+      width: 3px;
+      border-radius: 2px;
+      transition: background 0.15s;
+    }
+
+    .resize-handle:hover::after,
+    .resize-handle.active::after {
+      background: var(--color-kvot-accent);
+    }
+    
+    .panel { 
+      background: var(--color-panel-bg);
+      border-radius: 8px; 
+      padding: 16px; 
+      box-shadow: 0 2px 8px rgba(19, 23, 28, 0.1);
+      border: 1px solid var(--color-panel-border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .panel h3 {
+      margin: 0 0 12px 0;
+      color: var(--color-kvot-primary);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .right-panel-content {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       7. TREE VIEW (File Structure)
+       ========================================================================== */
+    #tree { 
+      flex: 1;
+      overflow-y: auto; 
+      font-size: 13px;
+      padding: 4px;
+    }
+    
+    /* Tree Item Base */
+    .tree-item { 
+      margin: 2px 0; 
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      user-select: none;
+      color: var(--color-text-primary);
+    }
+    
+    .tree-item:hover {
+      background: var(--color-hover-bg);
+    }
+    
+    /* Tree Item - Group Type */
+    .tree-item.group { 
+      font-weight: 500;
+      color: var(--color-kvot-primary);
+    }
+    
+    .tree-item.group:hover {
+      background: var(--color-hover-bg);
+      color: var(--color-kvot-background);
+    }
+    
+    .tree-item.group.expanded {
+      background: var(--color-selected-bg);
+      color: var(--color-kvot-background);
+      border-left: 3px solid var(--color-kvot-accent);
+      padding-left: 5px;
+    }
+    
+    /* Tree Item - Dataset Type */
+    .tree-item.dataset { 
+      color: var(--color-text-secondary);
+      font-size: 12px;
+    }
+    
+    .tree-item.dataset:hover { 
+      background: var(--color-hover-bg); 
+      color: var(--color-text-primary);
+    }
+    
+    .tree-item.dataset.selected { 
+      background: var(--color-selected-bg); 
+      color: var(--color-selected-text);
+      font-weight: 500;
+      border-left: 3px solid var(--color-kvot-accent);
+      padding-left: 5px;
+    }
+    
+    /* Tree Toggle Button: ▶ when closed, turned a quarter to ▼ when open.
+       With its margin it is one 20px column, and that column is the tree's
+       grid: a level indents by it (see .tree-group-children), and a row with
+       no children keeps it empty (see the ::before below). */
+    .tree-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 20px;
+      margin-right: 4px;
+      font-size: 10px;
+      transform: rotate(90deg);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+      color: var(--color-text-muted);
+    }
+
+    .tree-toggle.collapsed {
+      transform: none;
+    }
+
+    /* A dataset, a link or an error has no children and so no toggle. It
+       keeps the toggle's column empty, so its icon lines up with the icons of
+       the folders beside it rather than with their arrows. */
+    .tree-item:not(.group)::before {
+      content: '';
+      width: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Tree Icons — SVG via mask-image for crisp, theme-aware colouring */
+    .tree-icon {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 6px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .tree-icon::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      display: block;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+    }
+
+    /* Folder icon — closed folder */
+    .tree-icon.folder::before {
+      background: var(--color-kvot-accent);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+    }
+
+    /* Open-folder icon for a group that is open, which is what its arrow
+       says. It used to follow the row's `expanded` class, which is the
+       selected look: an opened folder kept the closed icon unless it was the
+       selected one, and a selected folder showed open while closed. */
+    .tree-toggle:not(.collapsed):not(.no-toggle) + .tree-icon.folder::before {
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v1'/%3E%3Cpath d='M2 10l2.5 9H20l2-9H4.5'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v1'/%3E%3Cpath d='M2 10l2.5 9H20l2-9H4.5'/%3E%3C/svg%3E");
+    }
+
+    /* Dataset icon — table / grid */
+    .tree-icon.dataset::before {
+      background: var(--color-kvot-bright);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7'/%3E%3Cline x1='3' y1='9' x2='21' y2='9'/%3E%3Cline x1='3' y1='15' x2='21' y2='15'/%3E%3Cline x1='9' y1='3' x2='9' y2='21'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7'/%3E%3Cline x1='3' y1='9' x2='21' y2='9'/%3E%3Cline x1='3' y1='15' x2='21' y2='15'/%3E%3Cline x1='9' y1='3' x2='9' y2='21'/%3E%3C/svg%3E");
+    }
+    
+    /* Tree Labels & Meta */
+    .tree-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .tree-meta {
+      color: var(--color-text-muted);
+      font-size: 11px;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Link badge */
+    .link-badge {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 4px;
+      flex-shrink: 0;
+      color: var(--color-kvot-accent);
+      opacity: 0.8;
+    }
+    .link-badge.broken {
+      color: #cc4444;
+    }
+    .link-badge.external {
+      color: var(--accent-text);
+    }
+    .link-badge.soft {
+      color: var(--color-kvot-primary);
+    }
+
+    /* Link tree icon variants */
+    .tree-icon.broken-link::before {
+      background: #cc4444;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3Cline x1='2' y1='2' x2='22' y2='22'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3Cline x1='2' y1='2' x2='22' y2='22'/%3E%3C/svg%3E");
+    }
+    .tree-icon.external-link::before {
+      background: var(--color-kvot-accent);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E");
+    }
+    .tree-item.broken-link {
+      opacity: 0.6;
+    }
+    .tree-item.broken-link .tree-meta {
+      color: var(--color-kvot-accent);
+    }
+    .tree-item.external-link .tree-meta {
+      color: var(--color-kvot-accent);
+      font-style: italic;
+    }
+
+    /* A line in the tree in place of rows (treeNote in rb-tree.js): nothing
+       found, an empty file or group, a group that cannot be read. */
+    .tree-note {
+      color: #999;
+    }
+    .tree-note.inset {
+      padding: 8px;
+      font-size: 12px;
+    }
+    .tree-note.failed {
+      color: red;
+    }
+
+    /* Link info in info panel */
+    .info-section.link-info {
+      border-left: 3px solid var(--color-kvot-accent);
+      padding-left: 8px;
+      margin-left: 4px;
+    }
+    .info-section.link-info.broken {
+      border-left-color: #cc4444;
+    }
+    .info-section.link-info.external {
+      border-left-color: var(--color-kvot-accent);
+    }
+    .info-section.link-info.soft {
+      border-left-color: var(--color-kvot-primary);
+    }
+
+    /* Tree Group Children Container. Its left border is the guide line, and
+       it hangs from the middle of the parent's arrow: the row's 8px padding
+       and half the 16px toggle, less the line itself. The rows inside start
+       one toggle column in (15 + 1 + 4 = 20px), so each child's arrow sits
+       under its parent's icon and every child is visibly inside it. */
+    .tree-group-children {
+      margin-left: 15px;
+      border-left: 1px solid var(--color-panel-border);
+      padding-left: 4px;
+      display: none;
+    }
+
+    .tree-group-children.expanded {
+      display: block;
+    }
+
+    /* The guide along what is selected: a group's members, which are what
+       its chart draws, and the level a selected dataset is on. */
+    .tree-item.group.expanded + .tree-group-children {
+      border-left-color: var(--color-kvot-accent);
+    }
+    .tree-group-children:has(> .tree-item.selected) {
+      border-left-color: var(--color-kvot-accent);
+    }
+
+    /* ==========================================================================
+       8. SEARCH FUNCTIONALITY
+       ========================================================================== */
+    .search-container {
+      position: relative;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .search-container.visible {
+      display: block;
+    }
+
+    /*
+      The tree's heading, File Structure, and at its right the trees' ∅ ∩ ∪
+      (#treeModeContainer, shown for two files ticked or more). The row is
+      the pill's height whether it shows or not, so the tree stays where it
+      is when a second file is ticked, and the h3's margin is the row's, so
+      that the two centre on each other. In a narrow panel the pill goes
+      under the heading, still at the right.
+    */
+    .panel-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      min-height: 22px;
+      margin-bottom: 12px;
+    }
+    .panel .panel-heading h3 {
+      margin: 0;
+    }
+
+    /* A pill of the height of lin/log's in the chart's controls (22px), its
+       signs drawn in rb.html: the same strokes in 12px squares. */
+    .tree-mode-toggle {
+      display: inline-flex;
+      align-items: stretch;
+      flex: none;
+      margin-left: auto;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 999px;
+      background: var(--color-panel-bg);
+      user-select: none;
+      height: 22px;
+      box-sizing: border-box;
+    }
+
+    .tree-mode-toggle button {
+      padding: 0 7px;
+      border: none;
+      border-right: 1px solid var(--color-panel-border);
+      background: transparent;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+      box-sizing: border-box;
+    }
+
+    .tree-mode-toggle svg {
+      display: block;
+      width: 12px;
+      height: 12px;
+    }
+
+    .tree-mode-toggle button:last-child {
+      border-right: none;
+    }
+
+    .tree-mode-toggle button:first-child {
+      border-top-left-radius: 999px;
+      border-bottom-left-radius: 999px;
+    }
+
+    .tree-mode-toggle button:last-child {
+      border-top-right-radius: 999px;
+      border-bottom-right-radius: 999px;
+    }
+
+    .tree-mode-toggle button.active {
+      background: var(--color-kvot-bright);
+      color: var(--color-kvot-background);
+    }
+
+    .tree-mode-toggle button:not(.active):hover {
+      background: rgba(0,0,0,0.06);
+    }
+
+    .tree-mode-toggle button:focus {
+      outline: none;
+    }
+
+    .tree-mode-toggle button:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    [data-theme="dark"] .tree-mode-toggle button:not(.active) {
+      color: rgba(255,255,255,0.6);
+    }
+
+    [data-theme="dark"] .tree-mode-toggle button:not(.active):hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    [data-theme="light"] .tree-mode-toggle button:not(.active) {
+      color: rgba(0,0,0,0.5);
+    }
+
+    .tree-mode-toggle button[disabled] {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .tree-mode-toggle button[disabled]:hover {
+      background: transparent;
+    }
+
+    /* Availability badge for union mode tree nodes */
+    .tree-availability {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 5px;
+      font-size: 10px;
+      line-height: 16px;
+      border-radius: 8px;
+      background: var(--color-panel-border);
+      color: var(--color-text-secondary);
+      font-weight: 500;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* Harmonize all checkboxes with the earthy color scheme */
+    input[type="checkbox"] {
+      accent-color: var(--color-kvot-accent);
+    }
+
+    #treeSearch {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      transition: all 0.15s ease;
+      outline: none;
+    }
+
+    #treeSearch:focus {
+      border-color: var(--color-kvot-primary);
+      box-shadow: 0 0 0 3px rgba(52, 65, 38, 0.1);
+    }
+
+    #treeSearch::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 3px;
+      transition: all 0.2s;
+      display: none;
+    }
+
+    .clear-search-btn:hover {
+      background: var(--color-hover-bg);
+      color: var(--color-text-primary);
+    }
+
+    .clear-search-btn.visible {
+      display: block;
+    }
+
+    /* Search Results Highlighting */
+    .tree-item.search-hidden {
+      display: none !important;
+    }
+
+    .tree-item.search-match {
+      background: rgba(243, 184, 123, 0.15);
+    }
+
+    .tree-item.search-match .tree-label {
+      font-weight: 600;
+    }
+
+    .search-highlight {
+      background: var(--color-kvot-bright);
+      color: var(--color-kvot-background);
+      padding: 1px 2px;
+      border-radius: 2px;
+    }
+
+    .tree-group-children.search-expanded {
+      display: block !important;
+    }
+
+    /* ==========================================================================
+       9. CHART & VISUALIZATION
+       ========================================================================== */
+    #plotlyChartContainer {
+      position: relative;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .plotly-loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      background: rgba(255,255,255,0.8);
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 1.2em;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    [data-theme="dark"] .plotly-loading {
+      background: rgba(21, 26, 32, 0.85);
+    }
+    .plotly-loading .spinner {
+      width: 24px;
+      height: 24px;
+      border: 4px solid #ccc;
+      border-top: 4px solid #333;
+      border-radius: 50%;
+      animation: file-load-spin 0.9s linear infinite;
+      display: inline-block;
+    }
+    [data-theme="dark"] .plotly-loading .spinner {
+      border-color: rgba(255,255,255,0.15);
+      border-top-color: var(--color-kvot-accent);
+    }
+    
+    #plotlyChartContainer.visible {
+      display: block;
+    }
+    
+    #plotlyChart {
+      /* adjustable minimum height; override via --plotly-chart-min-height */
+      min-height: var(--plotly-chart-min-height, 200px);
+      height: 500px;
+      max-height: 2000px;
+      overflow: hidden;
+    }
+
+    /* Vertical resize handle below the chart */
+    .chart-resize-handle {
+      height: 8px;
+      cursor: row-resize;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chart-resize-handle::after {
+      content: '';
+      height: 3px;
+      width: 100%;
+      border-radius: 0;
+      background: transparent;
+      transition: background 0.15s;
+    }
+    .chart-resize-handle:hover::after,
+    .chart-resize-handle.active::after {
+      background: var(--color-kvot-accent);
+    }
+    
+    /* Chart Controls */
+    .chart-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: var(--color-hover-bg);
+      border-radius: 6px;
+      flex-wrap: wrap;
+      border: 1px solid var(--color-panel-border);
+    }
+    
+    .chart-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--color-text-primary);
+      font-weight: 500;
+    }
+    
+    .chart-controls select {
+      padding: 6px 24px 6px 10px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 4px;
+      font-size: 13px;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232d2416' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 12px;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+    
+    .chart-controls select:hover {
+      border-color: var(--color-kvot-accent);
+      background-color: var(--color-panel-bg);
+    }
+    
+    .chart-controls select:focus {
+      border-color: var(--color-kvot-primary);
+      box-shadow: 0 0 0 3px rgba(52, 65, 38, 0.1);
+    }
+
+    .chart-controls input[type="number"] {
+      width: 54px;
+      padding: 5px 6px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      outline: none;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .chart-controls input[type="number"]:hover {
+      border-color: var(--color-kvot-accent);
+    }
+
+    .chart-controls input[type="number"]:focus {
+      border-color: var(--color-kvot-primary);
+      box-shadow: 0 0 0 3px rgba(52, 65, 38, 0.1);
+    }
+
+    /* Split pushbutton for axis scale selection */
+    .chart-controls .scale-toggle {
+      display: inline-flex;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 999px; /* pill shape */
+      /* no overflow hidden so the dividing line stays straight at corners */
+      background: var(--color-panel-bg);
+      cursor: pointer; /* entire area clickable */
+      /* allow clicks even on button elements to bubble to container */
+      user-select: none;
+    }
+    .chart-controls .scale-toggle button {
+      flex: 1;
+      padding: 3px 10px;
+      border: none;
+      background: transparent;
+      color: var(--color-text-primary);
+      cursor: default; /* container handles click */
+      font-size: 12px;
+      transition: background 0.15s ease, color 0.15s ease;
+      position: relative;
+      box-sizing: border-box;
+    }
+    .chart-controls .scale-toggle button:first-child {
+      border-top-left-radius: 999px;
+      border-bottom-left-radius: 999px;
+      /* no border on the inner edge */
+    }
+    .chart-controls .scale-toggle button:last-child {
+      border-top-right-radius: 999px;
+      border-bottom-right-radius: 999px;
+      border-left: none;
+    }
+    .chart-controls .scale-toggle button.active {
+      background: var(--color-kvot-bright);
+      color: var(--color-kvot-background);
+    }
+    .chart-controls .scale-toggle button:not(.active):hover {
+      /* no background change on hover */
+      background: transparent;
+    }
+    .chart-controls .scale-toggle button:focus {
+      outline: none;
+    }
+
+    /* The data preview's Histogram/Scatter: a pill like lin/log, whose
+       buttons are each clicked for themselves */
+    .chart-controls .hist-mode,
+    .chart-controls .hist-mode button {
+      cursor: pointer;
+    }
+    /* Heatmap is offered for a matrix alone: when it is not, the pill begins
+       at Histogram, which then takes the rounded end */
+    .chart-controls .hist-mode button[hidden] {
+      display: none;
+    }
+    .chart-controls .hist-mode button[hidden] + button {
+      border-top-left-radius: 999px;
+      border-bottom-left-radius: 999px;
+    }
+    /* A mode that makes no chart of these values is disabled, and its title
+       says why: so it keeps the pointer, which shows the title */
+    .chart-controls .hist-mode button:disabled {
+      pointer-events: auto;
+    }
+
+    /* The prefix for an axis's unit, beside its lin/log: a pill like it */
+    .chart-controls select.prefix-select {
+      padding: 3px 20px 3px 9px;
+      font-size: 12px;
+      border-radius: 999px;
+      background-position: right 6px center;
+      background-size: 10px;
+    }
+
+    /* Disabled state for scale toggles and preset controls when axes are locked */
+    .chart-controls .scale-toggle button:disabled,
+    .chart-controls select:disabled,
+    .chart-controls .preset-icon-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    /* dark mode overrides – keep hover transparent */
+    [data-theme="dark"] .chart-controls .scale-toggle button:not(.active):hover {
+      background: transparent;
+    }
+    /* make unselected half text stand out but appear dimmer */
+    [data-theme="dark"] .chart-controls .scale-toggle button:not(.active) {
+      color: rgba(255,255,255,0.6); /* semi-transparent white */
+      text-shadow: 0 0 1px rgba(0,0,0,0.5);
+    }
+    /* light mode dimmed text for inactive buttons */
+    [data-theme="light"] .chart-controls .scale-toggle button:not(.active) {
+      color: rgba(0,0,0,0.5);
+    }
+    
+    .chart-controls button {
+      padding: 6px 12px;
+      background: var(--color-kvot-bright);
+      color: var(--color-kvot-background);
+      border: 1px solid var(--color-kvot-bright);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    
+    .chart-controls button:hover {
+      background: #f5c690;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(19, 23, 28, 0.2);
+    }
+    /* scale-toggle buttons should not shift or shadow on hover */
+    .chart-controls .scale-toggle button:hover {
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .chart-controls button.secondary {
+      background: var(--color-text-secondary);
+      color: white;
+    }
+    
+    .chart-controls button.secondary:hover {
+      background: var(--color-text-primary);
+    }
+
+    /* Preset icon buttons (＋ and ⚙) */
+    .preset-icon-btn {
+      padding: 4px 8px !important;
+      font-size: 14px !important;
+      line-height: 1;
+      min-width: 28px;
+    }
+
+    /* Lock axes button */
+    .lock-axes-btn {
+      font-size: 12px !important;
+      opacity: 0.6;
+      transition: opacity 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid transparent;
+    }
+    .lock-axes-btn.active {
+      opacity: 1;
+      background: var(--accent-fill) !important;
+      color: #fff !important;
+      border-color: var(--accent-fill);
+      box-shadow: 0 0 6px color-mix(in srgb, var(--accent-fill) 50%, transparent);
+    }
+
+    /* ---------- The axis presets window (rb-chart-presets.js) ---------- */
+    /* It floats over the page, placed by the script; the questions it asks (z-index 9999) open above it. */
+    .preset-panel {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 9000;
+      width: 560px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 16px);
+      display: flex;
+      flex-direction: column;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-panel-border);
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
+      font-size: 13px;
+      outline: none;
+    }
+    .preset-panel[hidden] {
+      display: none;
+    }
+    .preset-panel.is-moving {
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.34), 0 4px 12px rgba(0, 0, 0, 0.16);
+      user-select: none;
+    }
+    /* The title bar, which moves it */
+    .preset-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px 7px 10px;
+      background: var(--color-hover-bg);
+      border-bottom: 1px solid var(--color-panel-border);
+      border-radius: 10px 10px 0 0;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .preset-panel.is-moving .preset-panel-header {
+      cursor: grabbing;
+    }
+    .preset-panel-header h4 {
+      flex: 1;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    /* Its grip: six dots, and the keyboard's way to move it */
+    .preset-panel-grip {
+      width: 14px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 3px;
+      background-color: transparent;
+      background-image: radial-gradient(circle, var(--color-text-muted) 1.4px, transparent 1.7px);
+      background-size: 6px 6px;
+      background-position: 1px 0;
+      cursor: inherit;
+    }
+    .preset-panel-grip:focus-visible {
+      outline: 2px solid var(--color-kvot-accent);
+      outline-offset: 2px;
+    }
+    .preset-panel-close {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      background: none;
+      color: var(--color-text-secondary);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .preset-panel-close:hover {
+      background: var(--color-panel-border);
+      color: var(--color-text-primary);
+    }
+    .preset-panel-fields {
+      min-width: 0;
+      margin: 0;
+      padding: 12px 14px 4px;
+      border: 0;
+      overflow-y: auto;
+    }
+    .preset-locked-note {
+      display: none;
+    }
+    .preset-panel.is-locked .preset-locked-note {
+      display: block;
+      float: none;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0 0 10px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--color-hover-bg);
+      color: var(--color-text-secondary);
+      font-size: 12px;
+    }
+    .preset-now,
+    .preset-saved {
+      margin-bottom: 14px;
+    }
+    .preset-section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .preset-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+    }
+    .preset-hint {
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+    /* What the chart's axes are: Auto range, a preset, a view of the reader's own, or being changed */
+    .preset-state {
+      margin-left: auto;
+      max-width: 60%;
+      padding: 1px 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--color-panel-border);
+      color: var(--color-text-primary);
+    }
+    .preset-state[hidden] {
+      display: none;
+    }
+    .preset-state[data-kind="preset"],
+    .preset-state[data-kind="auto"] {
+      background: var(--color-kvot-accent);
+      color: #fff;
+    }
+    .preset-state[data-kind="changed"] {
+      background: var(--color-kvot-bright);
+      color: var(--color-kvot-background);
+    }
+    .preset-state[data-kind="custom"] {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px var(--color-text-muted);
+      color: var(--color-text-secondary);
+    }
+    .preset-empty {
+      margin: 4px 0;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    /* Both axes as a table: Scale, Prefix, Min, Max, and the unit */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 16px 86px 72px minmax(0, 1fr) minmax(0, 1fr) minmax(48px, auto);
+      gap: 6px 8px;
+      align-items: center;
+    }
+    .preset-grid-head {
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+    .preset-grid-axis {
+      font-weight: 700;
+      color: var(--color-text-secondary);
+    }
+    .preset-grid-unit {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+    }
+    .preset-grid select,
+    .preset-grid input,
+    .preset-edit-name input {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      padding: 4px 6px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 5px;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      font: inherit;
+      font-size: 12px;
+    }
+    .preset-grid input {
+      font-variant-numeric: tabular-nums;
+    }
+    .preset-grid input::placeholder {
+      color: var(--color-text-muted);
+    }
+    .preset-grid select:focus,
+    .preset-grid input:focus,
+    .preset-edit-name input:focus {
+      outline: none;
+      border-color: var(--color-kvot-accent);
+      box-shadow: 0 0 0 2px rgba(187, 108, 93, 0.22);
+    }
+    .preset-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .preset-spacer {
+      flex: 1;
+    }
+    .preset-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 5px;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .preset-btn:hover:not(:disabled) {
+      background: var(--color-hover-bg);
+    }
+    .preset-btn.primary {
+      border-color: var(--color-kvot-bright);
+      background: var(--color-kvot-bright);
+      color: var(--color-kvot-background);
+      font-weight: 600;
+    }
+    .preset-btn.primary:hover:not(:disabled) {
+      background: #f5c690;
+    }
+    .preset-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* The saved presets: a row each, which uses it when clicked */
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 7px;
+    }
+    .preset-row:hover,
+    .preset-row.is-editing {
+      background: var(--color-hover-bg);
+    }
+    .preset-row.is-selected {
+      background: var(--color-selected-bg);
+    }
+    .preset-use {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 14px minmax(0, 1fr);
+      gap: 1px 9px;
+      align-items: center;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 7px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .preset-use:disabled {
+      cursor: default;
+    }
+    .preset-use:focus-visible {
+      outline: 2px solid var(--color-kvot-accent);
+      outline-offset: -2px;
+    }
+    .preset-radio {
+      box-sizing: border-box;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--color-text-muted);
+      border-radius: 50%;
+    }
+    .preset-row.is-selected .preset-radio {
+      border-color: var(--color-kvot-accent);
+      background: radial-gradient(circle, var(--color-kvot-accent) 2.5px, transparent 3px);
+    }
+    .preset-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .preset-row.is-selected .preset-name {
+      font-weight: 700;
+    }
+    .preset-axes {
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 16px;
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+    }
+    .preset-axis b {
+      margin-right: 1px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .preset-pfx {
+      margin-left: 5px;
+      padding: 0 6px;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1px var(--color-text-muted);
+      color: var(--color-text-primary);
+      font-size: 10.5px;
+    }
+    .preset-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 4px;
+      padding-right: 6px;
+    }
+    .preset-act {
+      padding: 3px 8px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 4px;
+      background: var(--color-panel-bg);
+      color: var(--color-text-primary);
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .preset-act:hover:not(:disabled) {
+      border-color: var(--color-text-muted);
+      background: var(--color-hover-bg);
+    }
+    .preset-act:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .preset-act-delete {
+      color: #c0392b;
+    }
+    [data-theme="dark"] .preset-act-delete {
+      color: #f08a7a;
+    }
+    .preset-act-delete:hover:not(:disabled) {
+      border-color: #c0392b;
+      background: #c0392b;
+      color: #fff;
+    }
+    /* A preset's form, under its row */
+    .preset-edit {
+      margin: 2px 4px 8px 27px;
+      padding: 10px 12px;
+      border: 1px solid var(--color-panel-border);
+      border-radius: 8px;
+      background: var(--color-panel-bg);
+    }
+    .preset-edit-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+    }
+    .preset-edit-name input {
+      flex: 1;
+      font-size: 13px;
+    }
+    .preset-help {
+      margin: 8px 0 0;
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+    .preset-panel-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--color-panel-border);
+    }
+    /* The gear, while its window is open */
+    .preset-bar .preset-icon-btn.active {
+      box-shadow: inset 0 0 0 2px var(--color-kvot-accent);
+    }
+
+    /* ==========================================================================
+       10. DATASET INFO PANEL
+       ========================================================================== */
+    #info { 
+      flex: 1;
+    }
+
+    /* Welcome / introduction panel */
+    .welcome-panel {
+      padding: 4px 0;
+      line-height: 1.6;
+    }
+    .welcome-panel h2 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      /*
+        The strongest text colour, not the brand green: that green on the dark
+        theme's brown was very nearly invisible, and the sub-headings below are
+        already the accent, so the title needs to outrank them rather than
+        compete. The colour in this line comes from the folder beside it.
+      */
+      color: var(--color-text-primary);
+    }
+    .welcome-panel > p {
+      margin: 0 0 18px;
+      color: var(--color-text-secondary);
+      font-size: 13px;
+    }
+    .welcome-section {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--color-hover-bg);
+      border-radius: 6px;
+      border: 1px solid var(--color-panel-border);
+    }
+    .welcome-section h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-kvot-accent);
+    }
+    .welcome-section ol,
+    .welcome-section ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .welcome-section li {
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      color: var(--color-text-secondary);
+    }
+    .welcome-section li:last-child {
+      margin-bottom: 0;
+    }
+    .welcome-section code {
+      background: var(--color-panel-border);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+    }
+    .welcome-section kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: var(--color-panel-bg);
+      border: 1px solid var(--color-panel-border);
+      border-radius: 3px;
+      box-shadow: 0 1px 0 var(--color-panel-border);
+    }
+    
+    .info-section { 
+      margin-bottom: 16px; 
+    }
+    
+    .info-label { 
+      font-weight: 600; 
+      margin-bottom: 6px; 
+      color: var(--color-kvot-primary); 
+      font-size: 13px;
+    }
+    
+    .info-content { 
+      background: var(--color-hover-bg); 
+      padding: 10px; 
+      border-radius: 4px; 
+      font-family: var(--font-mono); 
+      font-size: 12px; 
+      max-height: 300px; 
+      overflow-y: auto; 
+      word-break: break-all;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-panel-border);
+    }
+    
+    .file-data-section {
+      margin-bottom: 12px;
+      padding: 12px;
+      background: var(--color-hover-bg);
+      border-radius: 6px;
+      border: 1px solid var(--color-panel-border);
+      border-left: 3px solid var(--color-kvot-accent);
+    }
+    
+    .file-data-section h4 {
+      margin: 0 0 8px 0;
+      color: var(--color-kvot-background);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .multi-select-hint {
+      background: var(--color-kvot-bright);
+      color: var(--color-kvot-background);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .multi-select-hint .hint-close {
+      margin-left: auto;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .multi-select-hint .hint-close:hover {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    [data-theme="dark"] .multi-select-hint .hint-close:hover {
+      background: rgba(19, 23, 28, 0.15);
+    }
+    .show-hint-button {
+      cursor: pointer;
+      font-size: 14px;
+      vertical-align: middle;
+      opacity: 0.6;
+      transition: opacity 0.15s;
+    }
+    .show-hint-button:hover {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       11. STATUS & FEEDBACK STATES
+       ========================================================================== */
+    .error { 
+      background: #fef2f2; 
+      color: #991b1b; 
+      padding: 12px; 
+      border-radius: 4px; 
+      margin-top: 12px;
+      border: 1px solid #fecaca;
+    }
+
+    [data-theme="dark"] .error {
+      background: #3b1515;
+      color: #fca5a5;
+      border-color: #7f1d1d;
+    }
+    
+    .loading { 
+      color: var(--color-text-muted); 
+      font-style: italic; 
+    }
+
+    /* File load ticker shown next to file tabs while files/tree are being processed */
+    .file-load-ticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 12px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+    .file-load-ticker .spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(0,0,0,0.12);
+      border-top-color: var(--color-kvot-accent);
+      border-radius: 50%;
+      animation: file-load-spin 0.9s linear infinite;
+    }
+    @keyframes file-load-spin { to { transform: rotate(360deg); } }
+    [data-theme="dark"] .file-load-ticker .spinner { border: 2px solid rgba(255,255,255,0.12); }
+    .file-load-ticker[hidden] { display: none !important; }
+
+    /* small inline spinner used inside the tree for fast feedback */
+    .tree-inline-spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(0,0,0,0.12);
+      border-top-color: var(--color-kvot-accent);
+      border-radius: 50%;
+      animation: file-load-spin 0.9s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+
+    /* determinate progress bar inside the ticker */
+
+    /* File badges (small colored dots showing which files contain a node) */
+    /* A group that cannot be opened keeps its toggle's full column, hidden. It
+       was 12px wide, which put its icon 8px left of the folders beside it. */
+    .tree-toggle.no-toggle { visibility: hidden; }
+    .file-load-ticker .ticker-progress { width: 160px; height: 6px; background: rgba(0,0,0,0.06); border-radius: 6px; overflow: hidden; }
+    .file-load-ticker .ticker-progress-bar { height: 100%; width: 0%; background: var(--color-kvot-accent); transition: width 220ms linear; }
+
+/* cancel button shown inside the inline file-load ticker for long tree recalculations */
+.file-load-ticker .ticker-cancel {
+  background: transparent;
+  border: 0;
+  color: var(--color-kvot-accent);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: none;
+}
+.file-load-ticker .ticker-cancel:hover { background: rgba(0,0,0,0.06); }
+
+
+
+    /* ==========================================================================
+       12. DRAG & DROP SORTING (SortableJS)
+       ========================================================================== */
+    .sortable-ghost {
+      opacity: 0.4;
+    }
+    
+    .sortable-drag {
+      opacity: 0.8;
+    }
+
+    /* ==========================================================================
+       16. UTILITIES & HIDDEN ELEMENTS
+       ========================================================================== */
+    #fileInput {
+      display: none;
+    }
+
+    /*
+      Icons drawn from the stylesheet rather than typed as emoji.
+
+      An emoji is drawn by whichever font the system hands over: 📂 and 🔗 came
+      out flat grey here, in both themes, and no CSS could reach them. These are
+      masks, so `background-color` is the colour -- currentColor for the ones
+      that should match their label, and the folder's own yellow for the folder.
+    */
+    .rb-ico {
+      display: inline-block;
+      width: 1.05em;
+      height: 1.05em;
+      vertical-align: -0.16em;
+      flex: none;
+      background-color: currentColor;
+      -webkit-mask: center / contain no-repeat;
+      mask: center / contain no-repeat;
+    }
+    .rb-ico-folder {
+      background-color: var(--color-folder);
+      -webkit-mask-image: var(--ico-folder);
+      mask-image: var(--ico-folder);
+    }
+    .rb-ico-download {
+      -webkit-mask-image: var(--ico-download);
+      mask-image: var(--ico-download);
+    }
+    .rb-ico-code {
+      -webkit-mask-image: var(--ico-code);
+      mask-image: var(--ico-code);
+    }
+    .rb-ico-cloud {
+      -webkit-mask-image: var(--ico-cloud);
+      mask-image: var(--ico-cloud);
+    }
+    :root {
+      --ico-cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='7.5' cy='14.5' r='4.5'/%3E%3Ccircle cx='12.5' cy='11' r='6'/%3E%3Ccircle cx='17.5' cy='14.5' r='4.5'/%3E%3Crect x='7.5' y='14' width='10' height='5'/%3E%3C/svg%3E");
+      --ico-code: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5'/%3E%3Cpath d='M16 7l5 5-5 5'/%3E%3Cpath d='M13.5 5l-3 14'/%3E%3C/svg%3E");
+      --ico-folder: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z'/%3E%3C/svg%3E");
+      --ico-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E");
+    }
+
+    /* The token field in the URL dialog, folded away until it is wanted. */
+    .url-auth {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+    }
+    .url-auth > summary {
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      user-select: none;
+    }
+    .url-auth > p { margin: 6px 0; line-height: 1.5; }
+    .url-auth .url-input { margin-top: 2px; }
+
+    /* ==========================================================================
+       17. CUSTOM SCROLLBAR
+
+       An 8px bar, in the page's own colours, on every box that scrolls.
+
+       These rules stopped applying on 2026-09-18 without being touched. In
+       Chrome a `scrollbar-color` or `scrollbar-width` that is not `auto` takes
+       a box off the ::-webkit-scrollbar path altogether and draws the standard
+       bar instead; kvot.css now sets `scrollbar-color` on `:root` so that a
+       dark page gets a dark scrollbar, and that property is inherited, so it
+       reached every box here. The whole of this section quietly became a
+       no-op and every scrollbar on the page went to the platform's own --
+       15px on macOS, where these ask for 8. It showed up first in the file
+       tabs, which sit in a header row with no 15px to spare (section 5), but
+       the tree and the panels had it too.
+
+       So `auto` is put back, for this page only and only where the custom path
+       exists, which is exactly where these rules can do anything. Nothing is
+       lost by going round kvot.css's colours: the ones below are the same two
+       themes read from this file's own variables.
+
+       Firefox has never read any of this -- it has only ever had the standard
+       bar -- so it is given the standard way of asking for a thin one. The
+       declaration sits outside the @supports so that it is also what a browser
+       with neither gets. `scrollbar-width` does not inherit, hence `*`.
+       ========================================================================== */
+    * { scrollbar-width: thin; }
+
+    @supports selector(::-webkit-scrollbar) {
+      /* `:root` as well as `*`: kvot.css sets the colour on `:root`, which
+         outranks a lone `*`, and the element it would go on outranking is the
+         one carrying the window's own scrollbar. This file is loaded after
+         kvot.css, so at equal specificity it wins. */
+      *,
+      :root {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--color-hover-bg);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-text-muted);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-text-secondary);
+    }
+
+    /* ==========================================================================
+       18. DARK MODE CONTRAST FIXES
+       Elements that use --color-kvot-primary (#344126) or
+       --color-kvot-background (#13171c) as text colour are nearly invisible
+       on dark surfaces. Override them with high-contrast alternatives.
+       ========================================================================== */
+    [data-theme="dark"] .panel h3,
+    [data-theme="dark"] .url-dialog h3 {
+      color: var(--color-kvot-bright);
+    }
+
+    [data-theme="dark"] .tree-item.group {
+      color: #8aad6a;                  /* light olive green */
+    }
+
+    [data-theme="dark"] .tree-item.group:hover {
+      color: #c5d8b4;                  /* pale green */
+    }
+
+    [data-theme="dark"] .tree-item.group.expanded {
+      color: #c5d8b4;
+    }
+
+    [data-theme="dark"] .link-badge {
+      color: var(--color-kvot-bright);
+    }
+    [data-theme="dark"] .link-badge.broken {
+      color: #ff7777;
+    }
+    [data-theme="dark"] .link-badge.external {
+      color: var(--color-kvot-bright);
+    }
+    [data-theme="dark"] .link-badge.soft {
+      color: #8aad6a;
+    }
+    [data-theme="dark"] .info-section.link-info.soft {
+      border-left-color: #8aad6a;
+    }
+
+    [data-theme="dark"] .info-label {
+      color: var(--color-kvot-bright);
+    }
+
+    [data-theme="dark"] .file-data-section h4 {
+      color: var(--color-kvot-bright);
+    }
+
+    [data-theme="dark"] #dropOverlay .message {
+      color: var(--color-kvot-bright);
+    }
+
+    [data-theme="dark"] .chart-controls select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23e8ddd0' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    }
+
+    [data-theme="dark"] .chart-controls button {
+      color: var(--color-kvot-background);
+    }
+
+    [data-theme="dark"] .chart-controls button.secondary {
+      background: var(--color-text-muted);
+      color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .chart-controls button.secondary:hover {
+      background: var(--color-text-secondary);
+    }
+
+    [data-theme="dark"] .multi-select-hint {
+      color: var(--color-kvot-background);
+    }
+
+    [data-theme="dark"] #treeSearch:focus {
+      box-shadow: 0 0 0 3px rgba(243, 184, 123, 0.15);
+    }
+
+    [data-theme="dark"] .chart-controls select:focus {
+      box-shadow: 0 0 0 3px rgba(243, 184, 123, 0.15);
+    }
+
+    [data-theme="dark"] .search-highlight {
+      background: var(--accent-fill);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       19. ROOT NODE & ATTRIBUTES TABLE
+       ========================================================================== */
+
+    /* Root node in tree */
+    .tree-item.root-node {
+      font-weight: 600;
+      color: var(--color-kvot-primary);
+      margin-bottom: 8px;
+    }
+
+    [data-theme="dark"] .tree-item.root-node {
+      color: #8aad6a;
+    }
+
+    [data-theme="dark"] .tree-item.root-node:hover,
+    [data-theme="dark"] .tree-item.root-node.expanded {
+      color: #c5d8b4;
+    }
+
+    /* Attributes table */
+    .attrs-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-text-primary);
+    }
+
+    .attrs-header {
+      border-bottom: 1px solid var(--color-panel-border);
+      background: var(--color-hover-bg);
+    }
+
+    .attrs-header th {
+      text-align: left;
+      padding: 6px 0;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      border-bottom: 1px solid var(--color-panel-border);
+    }
+
+    .attrs-header th:first-child {
+      width: 1%;
+      white-space: nowrap;
+    }
+
+    .attrs-row {
+      border-bottom: 1px solid var(--color-panel-border);
+    }
+
+    .attrs-row td {
+      padding: 6px 0;
+      word-break: break-word;
+      border-bottom: 1px solid var(--color-panel-border);
+    }
+
+    .attrs-row td:first-child {
+      white-space: nowrap;
+    }
+
+    .attrs-value {
+      color: var(--color-text-secondary);
+    }
+
+    /* Formatted JSON inside attribute values */
+    .attrs-json {
+      margin: 0;
+      padding: 6px 8px;
+      background: var(--color-hover-bg, #f5f5f5);
+      border: 1px solid var(--color-panel-border, #ddd);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    /* Rendered HTML inside attribute values */
+    .attrs-html {
+      padding: 6px 8px;
+      background: var(--color-hover-bg, #f5f5f5);
+      border: 1px solid var(--color-panel-border, #ddd);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    /* Info panel action buttons (Download CSV / Download Excel) */
+    .info-btn-csv {
+      padding: 4px 8px;
+      background: var(--color-kvot-background);
+      color: var(--color-kvot-bright);
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .info-btn-csv:hover { background: var(--color-kvot-primary); }
+
+    .info-btn-excel {
+      padding: 6px 12px;
+      background: #217346;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .info-btn-excel:hover { background: #1e6b3f; }
+
+    .info-multi-header {
+      background: var(--color-kvot-bright);
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      color: var(--color-kvot-background);
+    }
+
+    .info-excel-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* A MATLAB figure drawn in the information panel (rb-fig.js). The
+       drawing keeps MATLAB's colours in either theme, as a picture of it
+       would; an object in it is clicked to select it in the tree. */
+    .fig-view {
+      margin: 4px 0 12px;
+    }
+    .fig-block + .fig-block {
+      margin-top: 16px;
+    }
+    .fig-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .fig-title {
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .fig-size {
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .fig-buttons {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 6px;
+    }
+    .fig-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--color-panel-border);
+      cursor: pointer;
+    }
+    .fig-note {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }

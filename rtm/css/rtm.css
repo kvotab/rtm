@@ -1,0 +1,1129 @@
+/* ==========================================================================
+   RTM.HTML
+
+   A settings panel, a drag handle and a work area of tabs -- the same shape as
+   facsimile.html, and for the same reason: a long model text and a chart both
+   want the height, and the reader decides how to share the width. Colours are
+   the tokens in kvot.css, so the page follows the theme toggle.
+   ========================================================================== */
+
+.rtm {
+  display: grid;
+  /* The panel's width is a variable so the drag handle has one thing to set. */
+  grid-template-columns: var(--rtm-side-width, 330px) 8px minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+/* ---- the settings column ------------------------------------------------ */
+.rtm-side {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+/* Both keep a scrollbar's gutter, so that the (i)s of the panel and of its foot end at the same line. */
+.rtm-side-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 14px 10px; scrollbar-gutter: stable; }
+.rtm-side-foot {
+  flex: 0 0 auto;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+.rtm-resize {
+  cursor: col-resize;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: transparent;
+  /* Above the main column, which reaches under it so that the tab strip's
+     shading meets the panel instead of stopping 8px short. */
+  position: relative;
+  z-index: 1;
+}
+.rtm-resize::after {
+  content: '';
+  width: 3px;
+  border-radius: 2px;
+  transition: background 0.15s;
+}
+.rtm-resize:hover::after, .rtm-resize.active::after { background: var(--color-kvot-accent); }
+
+/* ---- a folding section -------------------------------------------------- */
+.rtm-sec { margin: 0 0 4px; }
+.rtm-sec > summary {
+  margin: 10px 0 6px;
+  padding: 0 0 4px 16px;
+  border-bottom: 1px solid var(--border-color);
+  font: 700 0.95rem var(--font-sans);
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+}
+.rtm-sec > summary::-webkit-details-marker { display: none; }
+.rtm-sec > summary::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  transition: transform 0.15s;
+  color: var(--text-muted);
+}
+.rtm-sec[open] > summary::before { transform: rotate(90deg); }
+
+/* ---- a labelled control ------------------------------------------------- */
+.rtm-row { display: block; margin: 0 0 8px; }
+.rtm-row[hidden] { display: none; }
+.rtm-row label { display: block; margin: 0 0 2px; color: var(--text-primary); }
+.rtm-row label .rtm-name {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.rtm-row input, .rtm-row select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 3px 5px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+.rtm-check { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; cursor: pointer; }
+.rtm-check[hidden] { display: none; }
+
+/*
+  The (i) of a setting, at the right-hand end of its label line (kvot-info.css
+  and kvot-info.js; the topics are in rtm-ui-topics.js). A label here often carries a
+  second line in grey, so the (i) sits level with the first line rather than
+  in the middle of the two. A check box has the same, on a line of its own that
+  carries the data-solver-opt, so the (i) hides with the setting it explains.
+*/
+.rtm-sec > summary { display: flex; align-items: center; gap: 6px; }
+.rtm-sec-title { flex: 1 1 auto; min-width: 0; }
+.rtm-row > .kvot-info-line { align-items: flex-start; margin: 0 0 2px; }
+.rtm-row > .kvot-info-line > label { margin: 0; }
+.rtm-check-line { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; }
+.rtm-check-line[hidden] { display: none; }
+.rtm-check-line > .rtm-check { flex: 1 1 auto; min-width: 0; margin: 0; }
+
+/* The model in its own words, the comment its text begins with; then what the page solves, a sentence a line. */
+.rtm-about { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--text-primary); }
+.rtm-about[hidden] { display: none; }
+.rtm-about p { margin: 0 0 6px; }
+.rtm-about pre {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-x: auto;
+  color: var(--text-secondary);
+}
+.rtm-about > :last-child { margin-bottom: 0; }
+/* Its title, a first line written ##; and More, which opens a long one folded after its first paragraph. */
+.rtm-about p.rtm-about-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.rtm-about .rtm-about-more { margin: 0; }
+.rtm-facts { font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
+.rtm-facts p { margin: 0 0 4px; }
+.rtm-about:not([hidden]) + .rtm-facts { padding-top: 8px; border-top: 1px solid var(--border-color); }
+.rtm-muted { color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.rtm-muted[hidden] { display: none; }
+
+/* The "Advanced settings" link, and what it opens. */
+.rtm-more {
+  display: inline-block;
+  margin: 2px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-kvot-accent);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#rtmAdvanced[hidden] { display: none; }
+
+/* ---- buttons ------------------------------------------------------------ */
+.rtm-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
+/* Keep this run, and which kept run is drawn beside the next. */
+.rtm-keep { align-items: center; font-size: 12px; }
+.rtm-keep label { display: inline-flex; align-items: center; gap: 4px; }
+.rtm-keep label[hidden] { display: none; }
+.rtm-keep select { max-width: 150px; }
+/* Its (i) at the panel's right, as every other (i) of the panel is. */
+.rtm-keep .kvot-info-slot { margin-left: auto; }
+.rtm-btn {
+  padding: 5px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--accent-fill);
+  color: #fff;
+  font: 600 12px var(--font-sans);
+  cursor: pointer;
+}
+.rtm-btn.secondary {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+.rtm-btn.small { padding: 3px 8px; font-size: 11px; }
+.rtm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---- the progress bar --------------------------------------------------- */
+.rtm-progress {
+  height: 6px;
+  margin: 0 0 6px;
+  border-radius: 3px;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+/*
+  Hidden but still taking its space. `display: none` meant the bar appearing at
+  the start of a run made the panel's foot 12 px taller, and since the foot is
+  laid out from the bottom of a flex column, the Run button jumped upwards the
+  moment it was pressed.
+*/
+.rtm-progress[hidden] { display: block; visibility: hidden; }
+.rtm-progress-fill {
+  height: 100%;
+  min-width: 1.5%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg,
+    var(--color-kvot-accent) 0 8px, var(--color-kvot-bright) 8px 16px);
+  background-size: 16px 100%;
+  animation: rtm-stripes 0.8s linear infinite;
+  transition: width 0.2s;
+}
+@keyframes rtm-stripes { to { background-position: 16px 0; } }
+
+/*
+  A box of a fixed size that scrolls, drawn as facsimile.html draws the same
+  thing: a bordered well under the buttons, and the tone in its border rather
+  than in the text.
+
+  The buttons above this sit at the bottom of the side panel, so anything that
+  changes the height of this line moves them: between "Ready.", a compile
+  error and a run's own report the Run button travelled 127 px, and it moved
+  under the pointer as it was clicked. Three lines hold what the page writes
+  in the ordinary course -- the run's report is two of them and the compiled
+  summary three -- and a longer message scrolls rather than pushing anything.
+*/
+.rtm-status {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  height: 4.35em;               /* three lines at the line-height above */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+/*
+  The run's area grows upwards from its top edge: a handle drawn over the edge,
+  as the panel's own is over its right edge, its line shown only under the
+  pointer, while it is dragged or with the keyboard on it. Sized, the area is a
+  column whose status takes what the buttons leave, scrolling where it says
+  more still; its top margin is less by the 6 px of the bar above it, which a
+  column adds where the flow of a block let the two margins overlap.
+*/
+.rtm-foot-resize { flex: 0 0 0; height: 0; position: relative; z-index: 2; outline: none; }
+.rtm-foot-resize::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: row-resize; }
+.rtm-foot-resize::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+  transition: background 0.15s;
+}
+.rtm-foot-resize:hover::after, .rtm-foot-resize.active::after, .rtm-foot-resize:focus-visible::after {
+  background: var(--color-kvot-accent);
+}
+.rtm-side-foot.sized { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100% - 120px); }
+.rtm-side-foot.sized .rtm-status { flex: 1 1 auto; height: auto; min-height: 4.35em; margin-top: 2px; }
+.rtm-status.ok { border-color: var(--accent-success); }
+.rtm-status.error { border-color: var(--color-kvot-accent); color: var(--text-primary); }
+.rtm-status.warn { border-color: var(--color-kvot-bright); color: var(--text-primary); }
+
+/* ---- the work area ------------------------------------------------------ */
+.rtm-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  /* Reaches 8px left, under the drag handle, and pads it back so the contents
+     do not move; content-box sizing keeps the right edge where the grid put it. */
+  margin-left: -8px;
+  padding-left: 8px;
+}
+/*
+  The bar: the kvot mark (in the full window), the tabs, and the two buttons at
+  its end. The tabs scroll sideways when they do not fit, and the buttons stay
+  put. The line under the tabs is the bar's background rather than a border:
+  the open tab stands on it and covers it, where the scrolling tabs would clip
+  a tab reaching down over a border.
+*/
+.rtm-tabbar {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  margin-left: -8px;
+  padding-left: 8px;
+  background: linear-gradient(var(--border-color), var(--border-color)) left bottom / 100% 1px no-repeat, var(--bg-secondary);
+}
+.rtm-tabs {
+  display: flex;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 10px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* a tab cut off where the buttons begin fades out (only its padding when all fit) */
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 14px);
+  mask-image: linear-gradient(to left, transparent, #000 14px);
+}
+.rtm-tabs button {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 12px var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rtm-tabs button:hover { color: var(--text-primary); }
+/*
+  The tabs come in groups -- the model; the run; the waters' chemistry; many
+  runs; the solver's check and the help -- and the first tab of each stands
+  apart from the tab before it, a short line in the middle of the space
+  between them (left counts from inside the tab's 1 px border).
+*/
+.rtm-tabs button.rtm-tabgroup { position: relative; margin-left: 11px; }
+.rtm-tabs button.rtm-tabgroup::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 8px;
+  bottom: 7px;
+  width: 1px;
+  background: var(--border-color);
+  pointer-events: none;
+}
+.rtm-tabs button.active {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  font-weight: 600;
+}
+/* inside the row, which would clip a ring drawn outside the tab */
+.rtm-tabs button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
+.rtm-tabend { display: flex; flex: none; align-items: center; gap: 2px; padding: 3px 8px 1px 2px; }
+.rtm-tabend > button { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; padding: 0 6px; border: 0; border-radius: 5px; background: none; color: var(--text-secondary); cursor: pointer; }
+.rtm-tabend > button:hover { background: var(--bg-primary); color: var(--text-primary); }
+.rtm-tabend > button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
+.rtm-tabend > .theme-toggle { font-size: 14px; line-height: 1; }
+.rtm-tabend > .theme-toggle:hover { transform: none; }
+.rtm-homelink { flex: none; align-items: center; padding: 3px 2px 1px 6px; }
+.rtm-homelink img { display: block; width: 20px; height: 20px; }
+
+/*
+  The full window (the button at the right end of the tab bar): the page
+  without the site's header and footer. There the kvot mark at the left of the
+  bar goes to the home page and the site's theme switch is beside the button;
+  otherwise they are the header's and the footer's own. The page's head sets
+  the class before the first paint when it was left on.
+*/
+:root.rtm-full { --header-height: 0px; --footer-height: 0px; }
+:root.rtm-full body > header, :root.rtm-full body > footer, :root.rtm-full body > .nav-toggle, :root.rtm-full body > #menu { display: none; }
+.rtm-tabbar .rtm-fullonly { display: none; }
+:root.rtm-full .rtm-tabbar .rtm-fullonly { display: inline-flex; }
+.rtm-fullbtn .rtm-full-in, :root.rtm-full .rtm-fullbtn .rtm-full-out { display: none; }
+:root.rtm-full .rtm-fullbtn .rtm-full-in { display: inline; }
+.rtm-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 14px;
+  background: var(--bg-primary);
+}
+.rtm-pane[hidden] { display: none; }
+
+/*
+  A tab's controls, in the order they are used. A bar of what is drawn
+  (.rtm-toolbar), with what can be done with it at its right end (.rtm-end:
+  the Export menu, the (i)); under it, smaller and quieter, how it is drawn
+  (.rtm-how: the axes, the units), each setting with its own words beside it
+  (.rtm-grp); under that the chart's note. On the tabs that work something
+  out first, what to work out is a box of its own (.rtm-setup), the button
+  that does it at the box's right (.rtm-setup-go); what was worked out is
+  shown under the box once there is something to show. A bar marked hidden
+  is not drawn: the rule below has to say so, since display: flex outranks
+  the browser's own [hidden].
+*/
+.rtm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.rtm-toolbar[hidden] { display: none; }
+.rtm-toolbar label { display: flex; gap: 6px; align-items: center; }
+.rtm-toolbar label[hidden] { display: none; }
+.rtm-toolbar input[type="checkbox"] { margin: 0; }
+.rtm-end { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.rtm-how { gap: 6px 22px; color: var(--text-muted); }
+.rtm-grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rtm-grp[hidden], .rtm-how:not(:has(label:not([hidden]))) { display: none; }
+.rtm-note { margin: -2px 0 8px; }
+.rtm-note:empty { display: none; }
+
+.rtm-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 24px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+.rtm-setup-body { flex: 1 1 30rem; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.rtm-setup-body > .rtm-toolbar { margin: 0; }
+.rtm-setup-go { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.rtm-setup-go .rtm-btn { padding: 5px 16px; font-size: 12px; }
+
+/*
+  Export: one menu at the right end of a tab's bar instead of a button for
+  each format. It is a popover, so a click elsewhere or Escape shuts it and
+  it is drawn above the pane's scrolling; rtm-ui-panel.js puts it under its
+  button, right edges together, and shuts it once a format is chosen. Each
+  format's few words come from data-hint, out of its text, which the (i)s
+  and the tests read as the format's name.
+*/
+.rtm-export { display: inline-flex; }
+.rtm-menu-btn::after {
+  content: "";
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: 2px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+.rtm-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 15rem;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.rtm-menu-item {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  font: 600 12px var(--font-sans);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rtm-menu-item[hidden] { display: none; }
+.rtm-menu-item::after { content: attr(data-hint); margin-left: auto; padding-left: 18px; color: var(--text-muted); font-weight: 400; font-size: 11px; }
+.rtm-menu-item:hover, .rtm-menu-item:focus-visible { background: var(--bg-surface); outline: none; }
+.rtm-menu-item:disabled { opacity: 0.5; cursor: not-allowed; }
+.rtm-menu-sep { height: 1px; margin: 4px 6px; background: var(--border-color); }
+/* A heading over a group of formats, where a menu has several (the batch's). */
+.rtm-menu-head { padding: 6px 10px 2px; color: var(--text-muted); font: 400 11px var(--font-sans); }
+.rtm-menu-head[hidden], .rtm-menu-sep[hidden] { display: none; }
+/* A way ticked in a menu (the Simple Functions'): a box before the words, filled and checked where ticked. */
+.rtm-menu-check::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 3px;
+}
+.rtm-menu-check[aria-checked="true"]::before {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3 5 8.6 9.5 3.7' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
+}
+/* Against distance's slider through the stored times, and play: the slider takes what the row leaves. */
+.rtm-play[hidden] { display: none; }
+.rtm-play input[type="range"] { flex: 1 1 260px; min-width: 160px; margin: 0; }
+.rtm-play .rtm-play-time { min-width: 6em; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/*
+  Every field 24 px high, the values in the page's own ink. A select is as
+  wide as the choice it shows (field-sizing: content), not as its longest
+  choice, which can be a reaction's whole equation; between 3.5rem and 22rem
+  (13rem in the quieter row), and where field-sizing is not known, as wide
+  as its longest choice within the same bounds. A text field keeps the width
+  the page gives its text, its padding and border outside it (content-box),
+  so a placeholder fits as written.
+*/
+.rtm-toolbar input[type="text"], .rtm-toolbar select {
+  height: 24px;
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+.rtm-toolbar select { box-sizing: border-box; field-sizing: content; min-width: 3.5rem; max-width: 22rem; padding: 0 2px 0 5px; }
+/* A "from" on a time axis as wide as what it says: Time in turns 1e-6 s into 2.77778e-10 h, here and on Composition. */
+.rtm-toolbar input.rtm-from { width: 92px; }
+@supports (field-sizing: content) {
+  .rtm-toolbar input.rtm-from { field-sizing: content; width: auto; min-width: 70px; max-width: 10rem; }
+}
+.rtm-how select { max-width: 13rem; }
+.rtm-toolbar input[type="text"] { box-sizing: content-box; height: 22px; padding: 0 5px; }
+#rtmSwValues, #rtmSwValues2 { width: 18.5rem; }
+
+/* ---- the species picker -------------------------------------------------
+   The same shape as the one on facsimile.html: a grid whose columns line up,
+   the checkbox out of the picture in favour of the cell lighting up, and what
+   is picked repeated as chips above, each of which removes its own.
+   ------------------------------------------------------------------------ */
+.rtm-series {
+  box-sizing: border-box;
+  margin: 0 0 10px;
+  max-height: 150px;
+  min-height: 60px;
+  overflow-y: auto;
+  resize: vertical;
+  /* A row the height of its names: a box made shorter than its rows scrolls rather than squeezing them -- the names
+     clip their overflow, which lets a grid of a fixed height shrink their rows to nothing. */
+  grid-auto-rows: max-content;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 1px 2px;
+  padding: 5px 6px;
+  align-content: start;
+}
+/* Dragged by its corner, as tall as the reader likes: the cap is lifted as the drag begins (initSeriesResize). */
+.rtm-series.sized { max-height: none; }
+.rtm-item {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  /* The containing block for the hidden checkbox below: otherwise that is
+     .content, the checkbox escapes both the list's scroll and the
+     overflow: hidden on .rtm, and every cell past the fold adds its static
+     position to the page's scrollable height. */
+  position: relative;
+}
+.rtm-item[hidden] { display: none; }
+.rtm-item:hover { background: var(--bg-surface); }
+.rtm-item input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.rtm-item.on { background: var(--accent-fill); color: #fff; }
+.rtm-item:focus-within { outline: 2px solid var(--color-kvot-accent); outline-offset: -2px; }
+/* A group of the picker -- the species, the water, the totals, the saturation
+   indices -- headed across the grid; the heading opens and shuts it. */
+.rtm-series-head {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 4px 0 1px;
+  padding: 1px 4px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-family: var(--font-sans, inherit);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.rtm-series-head:first-child { margin-top: 0; }
+.rtm-series-head::before { content: "▾ "; }
+.rtm-series-head[aria-expanded="false"]::before { content: "▸ "; }
+.rtm-series-head:hover { color: var(--text-primary); }
+
+
+/* ---- charts and the empty state ----------------------------------------- */
+.plot { width: 100%; height: 460px; }
+.plot[hidden] { display: none; }
+/* What a tab shows before there is anything to show: what to do, in the middle of where the chart will be. */
+.rtm-empty { max-width: 44rem; margin: 0 auto; padding: 40px 16px 48px; color: var(--text-muted); font-size: 12.5px; line-height: 1.6; text-align: center; }
+.rtm-empty[hidden] { display: none; }
+
+/* ---- the model text -----------------------------------------------------
+   The pane is a column -- toolbar, the text, and the warnings under it -- so
+   the text can take whatever is left rather than a height guessed from the
+   pane's: the toolbar wraps on a narrow window and the note about the chosen
+   example comes and goes, and calc(100% - 70px) was only ever right for one
+   of those. Filling the column puts the foot of the text box level with the
+   foot of the status box in the panel beside it, whatever is above either.
+*/
+.rtm-pane[data-pane="model"] { display: flex; flex-direction: column; }
+.rtm-pane[data-pane="model"][hidden] { display: none; }
+
+/*
+  The colouring, as facsimile.html does it: a <pre> holding a coloured copy
+  of the text, and the textarea itself over it with transparent text. Every
+  metric that decides where a character lands has to be identical in both,
+  so they are declared together rather than separately.
+*/
+/*
+  The box's edge, and the ring that says the keyboard is in it, go round the
+  line numbers and the text together; the copy and the textarea lie in the
+  area beside the numbers, so that text scrolled sideways never passes under
+  them.
+*/
+.rtm-code-box {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 160px;
+  display: flex;
+  box-sizing: border-box;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: var(--input-bg);
+  overflow: hidden;
+}
+.rtm-code-box:focus-within { outline: 1px auto Highlight; outline: 1px auto -webkit-focus-ring-color; }
+.rtm-code-box textarea:focus { outline: none; }
+.rtm-code-area { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+/*
+  The line numbers: a column of their own in the text's face and line height,
+  each number level with its line, moved up as the text scrolls by rtm-ui.js.
+  A line a warning names has its number marked in the warning's tone, the
+  line an error names in the error's.
+*/
+.rtm-code-lines {
+  flex: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 8px 8px 8px 10px;
+  font: 12px/1.5 var(--font-mono);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: pre;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  user-select: none;
+  pointer-events: none;
+}
+.rtm-code-box.no-lines .rtm-code-lines { display: none; }
+/* Marked on a tint of the status line's own tone, in the text's colour: the warning's amber is too pale for text.
+   A line that names the name the cursor is on, on a grey one: a warning's or an error's tint is the one it keeps. */
+.rtm-code-lines .warn, .rtm-code-lines .error, .rtm-code-lines .use {
+  color: var(--text-primary);
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 3px;
+  margin-right: -3px;
+}
+.rtm-code-lines .use { background: color-mix(in srgb, var(--text-primary) 14%, transparent); }
+.rtm-code-lines .warn { background: color-mix(in srgb, var(--color-kvot-bright) 45%, transparent); }
+.rtm-code-lines .error { background: color-mix(in srgb, var(--accent-fill) 35%, transparent); }
+.rtm-code-box textarea,
+.rtm-code-box .rtm-code-hl {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 0;
+  font: 12px/1.5 var(--font-mono);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+/*
+  The copy's <code> in the textarea's own face. Left to the browser it takes
+  the browser's monospace -- Menlo here, Courier or Consolas elsewhere, or
+  whatever the reader has chosen -- a hair or a tenth of a character wider
+  or narrower than Plex Mono, and the coloured copy drifts from where the
+  caret and the selection are: Consolas a whole character out by the
+  twelfth.
+*/
+.rtm-code-box .rtm-code-hl code { font: inherit; font-kerning: none; font-variant-ligatures: none; }
+/* Addressed as `.rtm-code-box textarea`, as the rule above it is: a class on its own is the weaker selector. */
+.rtm-code-box textarea {
+  flex: 1 1 auto;
+  position: relative;
+  z-index: 1;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  resize: none;
+}
+.rtm-code-box.hl textarea {
+  /* The coloured copy underneath is what is read; the caret stays visible. */
+  color: transparent;
+  background: transparent;
+  caret-color: var(--text-primary);
+}
+.rtm-code-box .rtm-code-hl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  color: var(--text-primary);
+  background: var(--input-bg);
+  pointer-events: none;
+}
+.rtm-code-box.hl .rtm-code-hl { display: block; }
+.rtm-code-box ::selection { background: var(--accent-fill); color: #fff; }
+/* Coloured, the selection is a tint the coloured copy is read through, its own text left unpainted: what is selected
+   stays readable, in its colours, whatever a browser makes of a selection's colour in a textarea. */
+.rtm-code-box.hl textarea::selection { background: color-mix(in srgb, var(--accent-fill) 30%, transparent); color: transparent; }
+
+/* The colours themselves: comments recede, everything else is a hue apart.
+   The same six as facsimile.html, so a reader who knows one knows the other. */
+.hl-com { color: var(--text-secondary); font-style: italic; }
+.hl-sec { color: var(--color-kvot-accent); font-weight: 600; }
+.hl-num { color: #b06f00; }
+.hl-fn  { color: #7048c0; }
+.hl-key { color: #0a7d7d; }
+.hl-op  { color: var(--text-secondary); }
+:root[data-theme="dark"] .hl-num { color: #e0a13c; }
+:root[data-theme="dark"] .hl-fn  { color: #c0a0ff; }
+:root[data-theme="dark"] .hl-key { color: #58c8c8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hl-num { color: #e0a13c; }
+  :root:not([data-theme="light"]) .hl-fn  { color: #c0a0ff; }
+  :root:not([data-theme="light"]) .hl-key { color: #58c8c8; }
+}
+.rtm-check.inline { display: inline-flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+
+.rtm-times { width: 15rem; min-width: 8rem; }
+.rtm-cells { width: 10rem; min-width: 6rem; }
+
+/* The Diagrams tab: an axis is a phrase -- Vary pH from 2 to 12 in 101 points -- kept on one line where it fits. */
+.rtm-dg-axis { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.rtm-dg-axis[hidden], .rtm-dg-axis [hidden] { display: none; }
+#rtmDgYMore { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+#rtmDgYMore[hidden] { display: none; }
+#rtmSwMore2 { display: inline-flex; gap: 5px; align-items: center; }
+#rtmSwMore2[hidden] { display: none; }
+/* The Fit tab: a row per number fitted, the columns fitted to as ticks, and the result as a table. */
+.rtm-fit-params { display: inline-flex; flex-direction: column; gap: 4px; }
+.rtm-fit-row { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.rtm-fit-row .rtm-fit-x { padding: 0 6px; line-height: 1.4; }
+.rtm-fit-cols { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+.rtm-fit-cols label { gap: 3px; }
+.rtm-fit-result { margin: 0 0 8px; font-size: 12px; overflow-x: auto; }
+.rtm-fit-result table { border-collapse: collapse; }
+.rtm-fit-result table + table { margin-top: 10px; }
+.rtm-fit-result th, .rtm-fit-result td { padding: 2px 10px 2px 0; text-align: left; font-variant-numeric: tabular-nums; }
+.rtm-fit-result th { font-weight: 600; border-bottom: 1px solid var(--border-color); }
+.rtm-fit-result p { margin: 4px 0; }
+/* Every species in numbers, under Against time: each species a button that ticks it, a ticked one in the accent. */
+.rtm-every { margin-top: 10px; }
+.rtm-every .rtm-every-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rtm-every .rtm-every-name:hover { text-decoration: underline; text-underline-offset: 2px; }
+.rtm-every tr.on .rtm-every-name { color: var(--accent-text); font-weight: 600; }
+.rtm-every p { color: var(--text-secondary); }
+.rtm-every .rtm-more { margin: 0 0 0 4px; }
+.rtm-every .rtm-more:disabled { color: var(--text-muted); text-decoration: none; cursor: default; }
+/* What a check of the run leaves: a line under the table on a green edge where the run holds, on the warning's where it
+   does not; and in the table, a species that moved by 0.1 % of its highest or more, in the text's own colour, bold. */
+.rtm-every p.rtm-every-check { color: var(--text-primary); border-left: 3px solid var(--accent-success); padding-left: 6px; }
+.rtm-every p.rtm-every-check.warn { border-left-color: var(--color-kvot-bright); }
+.rtm-every td.rtm-moved { color: var(--text-primary); font-weight: 600; }
+/* The pressure each dissolved gas would need: on the warning's edge where one needs more than 1 atm, that one in bold. */
+.rtm-every p.rtm-every-gas.warn { color: var(--text-primary); border-left: 3px solid var(--color-kvot-bright); padding-left: 6px; }
+.rtm-every p.rtm-every-gas strong { color: var(--text-primary); font-weight: 600; }
+/* The water as PHREEQC lists it (Composition): its blocks one under another, the numbers in columns. */
+.rtm-listing { margin: 0 0 12px; font-size: 12px; overflow-x: auto; }
+.rtm-listing h4 { margin: 14px 0 4px; font-size: 13px; }
+.rtm-listing h4.rtm-listing-title { margin-top: 6px; }
+.rtm-listing table { border-collapse: collapse; }
+.rtm-listing th, .rtm-listing td { padding: 1px 14px 1px 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rtm-listing th:first-child, .rtm-listing td:first-child { text-align: left; }
+.rtm-listing th { font-weight: 600; border-bottom: 1px solid var(--border-color); }
+.rtm-listing tr.rtm-listing-group td { font-weight: 600; padding-top: 6px; }
+.rtm-listing td.rtm-listing-sp { padding-left: 14px; }
+.rtm-toolbar input.rtm-dg-num { width: 3.6rem; }
+
+/* The name the cursor is on and where it is used, under the text: two lines kept for it, so that the text box stays
+   where it is as the cursor goes from name to name. The cursor's own line, among the links, in bold. */
+.rtm-uses { margin: 8px 0 0; min-height: 3em; }
+.rtm-uses strong { color: var(--text-primary); font-weight: 600; }
+.rtm-uses .rtm-line-link.here { font-weight: 600; }
+/* And the name itself wherever it stands in the coloured copy of the text (rtm-ui-run.js markUses). */
+::highlight(rtm-use) { background-color: color-mix(in srgb, var(--text-primary) 16%, transparent); }
+
+/* What has changed since the text was opened: a line under the text, and the list it shows, each change the line it
+   is on and what it was and is, the part taken out on a tint of the accent and the part put in on a green one. */
+.rtm-changes { margin: 2px 0 0; font-size: 11px; line-height: 1.5; color: var(--text-secondary); }
+.rtm-changes[hidden] { display: none; }
+.rtm-changes-head { margin: 0; }
+.rtm-changes .rtm-more { margin: 0 0 0 6px; }
+.rtm-changes .rtm-more[hidden] { display: none; }
+.rtm-changes-list {
+  max-height: 40vh;
+  overflow: auto;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+.rtm-changes-list[hidden] { display: none; }
+.rtm-change + .rtm-change { margin-top: 8px; }
+.rtm-change-head { margin: 0 0 2px; color: var(--text-primary); }
+.rtm-change-line { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 0 6px; }
+.rtm-change-tag { color: var(--text-muted); }
+.rtm-change-line code {
+  font: 11px/1.5 var(--font-mono);
+  font-kerning: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.rtm-change-line code.rtm-change-empty { color: var(--text-muted); font-style: italic; }
+.rtm-change-out { background: color-mix(in srgb, var(--accent-fill) 24%, transparent); border-radius: 2px; }
+.rtm-change-in { background: color-mix(in srgb, var(--accent-success) 30%, transparent); border-radius: 2px; }
+
+/* The warnings under the model text, one a line. */
+.rtm-model-note { margin: 11px 0; padding: 0; list-style: none; }
+.rtm-model-note li + li { margin-top: 2px; }
+/* A line of the model text a warning or an error names: a link to it, in the accent as text. */
+.rtm-line-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* A fix a warning offers: a small button after it, Change to B. */
+.rtm-fix {
+  margin-left: 2px;
+  padding: 0 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.rtm-fix:hover { border-color: var(--accent-line); }
+
+/* Ready to save: a small window over the page, in its colours, the file's name and its two buttons. */
+.rtm-save-ready {
+  max-width: 26rem;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: 13px/1.5 var(--font-sans);
+}
+.rtm-save-ready::backdrop { background: var(--menu-scrim, rgba(0, 0, 0, 0.45)); }
+.rtm-save-ready h3 { margin: 0 0 6px; font-size: 15px; }
+.rtm-save-ready .rtm-save-name { margin: 0 0 8px; font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.rtm-save-ready .rtm-muted { margin: 0 0 12px; }
+.rtm-save-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* The line that offers back the text just put aside, under the toolbar; its button a link in the line. */
+.rtm-aside-note { margin: 0 0 6px; font-size: 11px; line-height: 1.5; color: var(--text-secondary); }
+.rtm-aside-note[hidden] { display: none; }
+.rtm-aside-note .rtm-more { margin: 0 0 0 4px; }
+.rtm-aside-note .rtm-more[hidden] { display: none; }
+
+.rtm-example-about {
+  margin: 0 0 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  max-width: 62rem;
+}
+
+/* ---- the Jacobian pane -------------------------------------------------- */
+.rtm-jac {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  image-rendering: pixelated;
+}
+.rtm-jac-note { margin: 6px 0 0; font-size: 11px; line-height: 1.5; max-width: 620px; }
+.rtm-verify { margin: 10px 0 0; font-size: 12px; line-height: 1.6; }
+.rtm-verify table { border-collapse: collapse; margin: 6px 0 12px; font-size: 11px; }
+.rtm-verify td, .rtm-verify th {
+  padding: 2px 12px 2px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.25));
+}
+
+/* ---- help --------------------------------------------------------------- */
+.rtm-help { max-width: 62rem; line-height: 1.65; }
+.rtm-help h2 { margin: 4px 0 10px; font: 700 1.3rem var(--font-sans); color: var(--text-primary); }
+.rtm-help h3 { margin: 22px 0 6px; font: 700 1.05rem var(--font-sans); color: var(--text-primary); }
+.rtm-help h4 { margin: 16px 0 4px; font: 700 0.95rem var(--font-mono); color: var(--color-kvot-accent); }
+.rtm-help p { margin: 0 0 10px; }
+.rtm-help pre {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.rtm-help code { padding: 1px 4px; border-radius: 3px; background: var(--code-bg); font-size: 0.92em; }
+.rtm-help pre code { padding: 0; background: none; }
+.rtm-table { border-collapse: collapse; margin: 4px 0 14px; font-size: 12px; }
+.rtm-table td {
+  padding: 4px 16px 4px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.25));
+}
+/*
+  A setting's name must not break mid-word, but a cell naming six of them has
+  to be able to break BETWEEN them. `nowrap` on the whole cell could not, and
+  laid the six matrix settings end to end: the column took 592 px of a 1020 px
+  pane. So the cell wraps normally and it is each name that is unbreakable,
+  with a cap on the column so that one long list cannot set the width of the
+  whole table.
+*/
+.rtm-table td:first-child { max-width: 15rem; }
+.rtm-table td:first-child code { white-space: nowrap; }
+
+/* ---- narrow screens ----------------------------------------------------- */
+@media (max-width: 860px) {
+  .rtm { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
+  .rtm-side { height: auto; max-height: 55vh; border-right: none; border-bottom: 1px solid var(--border-color); }
+  /* A column to drag makes no sense once the columns are stacked. */
+  .rtm-resize { display: none; }
+  .rtm-main { margin-left: 0; padding-left: 0; }
+  .rtm-tabbar { margin-left: 0; padding-left: 0; }
+}
+
+/* ---- a file dragged over the page --------------------------------------- */
+/*
+  An outline over the whole app while a file is held above it, saying what a
+  drop will do. pointer-events: none, so the drop lands on the page beneath
+  and the document's own handler reads it.
+*/
+.rtm { position: relative; }
+.rtm.dropping::after {
+  content: "Drop to open: a model text (.rtm, .txt), or skbrtm's databases and script, their folder, or a .zip of either";
+  position: absolute;
+  inset: 6px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 2px dashed var(--color-kvot-accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
+  color: var(--text-primary);
+  font-size: 15px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---- PHREEQC -------------------------------------------------------------
+   The panel on the Model tab that turns a PHREEQC water into the model text,
+   and the PHREEQC tab, where a run is looked at through PHREEQC. The panel
+   sits above the text, which keeps whatever height is left under it.
+   ------------------------------------------------------------------------ */
+.rtm-pq {
+  flex: 0 0 auto;
+  margin: 0 0 8px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  font-size: 12px;
+}
+.rtm-pq[hidden] { display: none; }
+.rtm-pq-head { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+.rtm-pq-close {
+  margin-left: auto;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rtm-pq-close:hover { color: var(--text-primary); }
+.rtm-pq-body { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; }
+.rtm-pq-input { flex: 1 1 340px; min-width: 0; }
+.rtm-pq-input > label { display: block; margin: 0 0 3px; color: var(--text-secondary); }
+.rtm-pq-water {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 9.5em;
+  padding: 6px 8px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: 12px/1.45 var(--font-mono);
+  tab-size: 4;
+  resize: vertical;
+}
+.rtm-pq-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 0; }
+.rtm-pq-settings { flex: 0 1 290px; min-width: 220px; }
+.rtm-pq-field { margin: 0 0 8px; }
+.rtm-pq-field > .kvot-info-line { align-items: flex-start; margin: 0 0 2px; }
+.rtm-pq-field > .kvot-info-line > label { margin: 0; }
+.rtm-pq-field .rtm-name { display: block; color: var(--text-muted); font-size: 11px; }
+.rtm-pq-field > input[type="text"], .rtm-pq-field > select, .rtm-pq-sub input {
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.rtm-pq-field > input[type="text"], .rtm-pq-field > select { width: 100%; }
+.rtm-pq-field input[type="text"], .rtm-pq-sub input { font-family: var(--font-mono); }
+.rtm-pq-field [aria-invalid="true"] { border-color: var(--color-kvot-accent); }
+.rtm-pq-sub { margin: 4px 0 0 22px; }
+.rtm-pq-sub[hidden] { display: none; }
+.rtm-pq-sub label { display: block; margin: 0 0 2px; color: var(--text-secondary); font-size: 11px; }
+.rtm-pq-sub input { width: 100%; }
+.rtm-pq-sub input:disabled { opacity: 0.55; }
+.rtm-pq-report, .rtm-pq-summary { font-size: 12px; line-height: 1.6; max-width: 72rem; }
+.rtm-pq-report { margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid var(--border-color); }
+.rtm-pq-report[hidden], .rtm-pq-summary[hidden] { display: none; }
+.rtm-pq-report p, .rtm-pq-summary p { margin: 0 0 4px; }
+.rtm-pq-report ul, .rtm-pq-summary ul { margin: 2px 0 6px; padding-left: 18px; }
+.rtm-pq-report .warn, .rtm-pq-summary .warn { border-left: 3px solid var(--color-kvot-bright); padding-left: 6px; }
+.rtm-pq-report .error { border-left: 3px solid var(--color-kvot-accent); padding-left: 6px; }
+.rtm-pq-summary { margin: 4px 0 12px; }
+/* Inverse models, below the look through PHREEQC. */
+.rtm-pq-inv { margin-top: 22px; }
+/* A batch over a table of waters: a box of its own under the inverse models, what it found under it. */
+.rtm-pq-batch-table { margin: 0; }
+.rtm-pq-batch-out td.rtm-pq-batch-error { color: var(--text-primary); border-left: 3px solid var(--color-kvot-bright); padding-left: 6px; }
+/* With solids: the column whose lowest each row shows, and what each solid said first, quieter. */
+.rtm-pq-batch-out th.rtm-pq-batch-key { border-bottom: 2px solid var(--color-kvot-bright); }
+.rtm-pq-batch-solids td.rtm-pq-said { color: var(--text-muted); }
+/* The solids a batch tries, as wide as the list where field-sizing is known. */
+.rtm-toolbar input.rtm-pq-solids { width: 15rem; }
+@supports (field-sizing: content) {
+  .rtm-toolbar input.rtm-pq-solids { field-sizing: content; width: auto; min-width: 15rem; max-width: 36rem; }
+}
+/* The spread of a batch's values over the waters: the chart, and its numbers beside it (under it where narrow). */
+.rtm-pq-batch-spread { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 28px; margin: 0 0 12px; }
+.rtm-pq-batch-spread[hidden] { display: none; }
+/* How many draws and from what seed, shown once there is something to draw. */
+.rtm-pq-draws { display: inline-flex; align-items: center; gap: 12px; }
+.rtm-pq-draws[hidden] { display: none; }
+/* Every element of a batch at a glance: a box plot of each one's lowest, and a table of the numbers, a row clicked for its spread. */
+.rtm-pq-batch-all { margin: 0 0 14px; }
+.rtm-pq-batch-all[hidden] { display: none; }
+.rtm-pq-batch-all .plot { height: 360px; }
+.rtm-pq-batch-elements { border-collapse: collapse; font-size: 12px; margin: 4px 0 0; }
+.rtm-pq-batch-elements th { text-align: right; font-weight: 600; padding: 2px 0 2px 14px; border-bottom: 1px solid var(--border-color); }
+.rtm-pq-batch-elements td { text-align: right; font-variant-numeric: tabular-nums; padding: 2px 0 2px 14px; white-space: nowrap; }
+.rtm-pq-batch-elements th:nth-child(-n+2), .rtm-pq-batch-elements td:nth-child(-n+2) { text-align: left; }
+.rtm-pq-batch-elements th:first-child, .rtm-pq-batch-elements td:first-child { padding-left: 0; }
+.rtm-pq-batch-elements td.rtm-pq-held { color: var(--text-secondary); max-width: 26rem; white-space: normal; }
+.rtm-pq-batch-elements tr.rtm-pq-batch-pick { cursor: pointer; }
+.rtm-pq-batch-elements tr.rtm-pq-batch-pick:hover td { background: var(--bg-surface); }
+/* What carries a batch's spread: the inputs' rank correlations as bars, as tall as they need. */
+.rtm-pq-batch-sens { margin: 0 0 12px; }
+.rtm-pq-batch-sens[hidden] { display: none; }
+.rtm-pq-batch-sens .plot { height: 360px; }
+/* A batch's result against a column, under the spread. */
+.rtm-pq-batch-against { margin: 0 0 12px; }
+.rtm-pq-batch-against[hidden] { display: none; }
+.rtm-pq-batch-against .plot { height: 320px; }
+/* A batch's result over the waters' places. */
+.rtm-pq-batch-map { margin: 0 0 12px; }
+.rtm-pq-batch-map[hidden] { display: none; }
+.rtm-pq-batch-map .plot { height: 440px; }
+/* One water of a batch in full: PHREEQC's output, in a box of its own that scrolls; the rows that open it. */
+.rtm-pq-batch-look { margin: 0 0 12px; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px 8px; }
+.rtm-pq-batch-look[hidden] { display: none; }
+.rtm-pq-batch-printed { max-height: 420px; overflow: auto; margin: 6px 0 0; font: 12px/1.35 var(--font-mono); white-space: pre; color: var(--text-primary); }
+.rtm-pq-batch-out tr.rtm-pq-batch-pick { cursor: pointer; }
+.rtm-pq-batch-out tr.rtm-pq-batch-pick:hover td { background: var(--bg-surface); }
+.rtm-pq-batch-spread .plot { flex: 1 1 420px; min-width: 0; height: 300px; }
+.rtm-pq-batch-stats { border-collapse: collapse; font-size: 12px; margin-top: 30px; }
+.rtm-pq-batch-stats caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+.rtm-pq-batch-stats th { text-align: left; font-weight: 400; color: var(--text-secondary); padding: 2px 14px 2px 0; }
+.rtm-pq-batch-stats td { text-align: right; font-variant-numeric: tabular-nums; padding: 2px 0 2px 14px; }
+.rtm-pq-models { font-size: 12px; margin: 4px 0 12px; }
+.rtm-pq-models td { vertical-align: top; }
+.rtm-pq-stale {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--color-kvot-bright);
+  background: var(--bg-surface);
+  font-size: 12px;
+}
+.rtm-pq-stale[hidden] { display: none; }
+.rtm-pq-summary code, .rtm-pq-report code { font-size: 11px; }

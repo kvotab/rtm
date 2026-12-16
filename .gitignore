@@ -1,0 +1,6 @@
+.DS_Store
+*.code-workspace
+
+# Python bytecode, produced whenever a test imports a helper as a module
+__pycache__/
+*.pyc
