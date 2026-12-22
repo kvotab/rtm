@@ -204,6 +204,18 @@ const KVOT = (() => {
       desc: 'A drawing party game on phones, with or without a big screen: one of you bluffs.',
     },
     {
+      href: 'https://kvotab.se/premiar.html',
+      label: 'Premiär',
+      group: 'everyday',
+      desc: 'A party game of film trailers or music videos, put in a line by their year.',
+    },
+    {
+      href: 'https://kvotab.se/karaoke.html',
+      label: 'Karaoke',
+      group: 'everyday',
+      desc: 'Sing along to any song on YouTube, or to your own music with the singer turned down.',
+    },
+    {
       href: 'https://kvotab.se/sudoku.html',
       label: 'Sudoku',
       group: 'everyday',
