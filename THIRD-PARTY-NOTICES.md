@@ -64,8 +64,9 @@ for nobody who has not chosen it, and the page says there what its author
 says. When a visitor
 opens files from Google Drive in `rb.html`, Google's sign-in (Google Identity
 Services) and the Google Picker are loaded from Google, under Google's terms;
-they have no fixed version, so they cannot be pinned. When a game of music
-videos in `premiar.html` shows its first video, or a song from YouTube is
+they have no fixed version, so they cannot be pinned. When a game in
+`premiar.html` shows its first music video, or the first trailer or video of a
+list the players have written, or a song from YouTube is
 picked in `karaoke.html`, YouTube's player and its
 IFrame Player API are loaded from YouTube, under YouTube's Terms of Service
 (https://www.youtube.com/t/terms); they have no fixed version either. They
@@ -101,9 +102,20 @@ redistributed here.
   parameter much larger than the other, or one at most 1, the sums of
   incomplete gamma functions and the series of Algorithm 708
   (A. R. DiDonato and A. H. Morris, *ACM Transactions on Mathematical
-  Software* 18, 1992); and the random numbers, xoshiro128** (D. Blackman and
-  S. Vigna, 2021). Each is cited in the file that uses it. The code is
-  written for this site; none is copied from an implementation.
+  Software* 18, 1992); the random numbers, xoshiro128** (D. Blackman and
+  S. Vigna, 2021); draws with a rank correlation, the reordering of R. L. Iman
+  and W. J. Conover (*Communications in Statistics – Simulation and
+  Computation* 11, 1982), with K. Pearson's relation between the correlation
+  of normal scores and that of ranks (1907), the nearest correlation matrix by
+  alternating projections (N. J. Higham, *IMA Journal of Numerical Analysis*
+  22, 2002), and the correlations nobody gave by covariance selection
+  (A. P. Dempster, *Biometrics* 28, 1972); how sure a fit is, the parametric
+  bootstrap (W. Stute, W. González Manteiga and M. Presedo Quindimil,
+  *Metrika* 40, 1993; A. C. Davison and D. V. Hinkley, *Bootstrap Methods and
+  Their Application*, 1997); and fits to percentiles, the measure of the
+  Sheffield Elicitation Framework (J. E. Oakley and A. O'Hagan). Each is
+  cited in the file that uses it. The code is written for this site; none is
+  copied from an implementation.
 
 ## Data
 
@@ -203,6 +215,13 @@ redistributed here.
 - **Map tiles** are © OpenStreetMap contributors (ODbL) via Jawg Maps;
   **transit data** are from Trafiklab (CC BY) and Trafikverket. Both are
   credited on the pages that use them.
+- **Places and addresses that a visitor looks up** in `proj.html` come from
+  Wikidata (https://www.wikidata.org/, CC0) and from OpenStreetMap,
+  © OpenStreetMap contributors, under the Open Database License
+  (https://www.openstreetmap.org/copyright), by way of the Nominatim server of
+  the OpenStreetMap Foundation and under its usage policy
+  (https://operations.osmfoundation.org/policies/nominatim/). None of it is
+  included here; OpenStreetMap is credited beside its answers.
 - **The film list of `premiar.html`** (`premiar/js/premiar-deck.js`: titles,
   years, and where each film's trailer is) is made by
   `premiar/scripts/build-deck.py` from Wikidata (https://www.wikidata.org/,
