@@ -44,8 +44,8 @@ const KVOT = (() => {
       href: './rb.html',
       label: 'Data Browser',
       group: 'data',
-      desc: 'Open HDF5, MATLAB, JSON and XML files: walk the tree, plot and export to Excel.',
-      words: 'h5 he5 fig viewer compare datafil visa jämför',
+      desc: 'Open HDF5, NetCDF, MATLAB, CSV and JSON files: walk the tree, plot and export.',
+      words: 'h5 he5 hdf nc npy npz numpy fig xml excel viewer compare datafil visa jämför',
     },
     {
       href: 'https://kvotab.se/ensdf.html',
@@ -207,6 +207,13 @@ const KVOT = (() => {
       group: 'everyday',
       desc: 'Learn the Singapore bar model for word problems, step by step, in Swedish.',
       words: 'maths mathematics fractions ratio percent matte matematik textuppgifter problemlösning bråk procent skola',
+    },
+    {
+      href: 'https://kvotab.se/bokstaver.html',
+      label: 'Bokstäver',
+      group: 'everyday',
+      desc: 'Learn to write every letter the right way, with a pen on an iPad, in Swedish.',
+      words: 'handwriting penmanship alphabet print Apple Pencil handstil skriva för hand bokstav alfabetet textning siffror skola',
     },
     {
       href: 'https://kvotab.se/gitarr.html',
